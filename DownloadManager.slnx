@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DownloadManager.Bridge/DownloadManager.Bridge.csproj" />
+    <Project Path="src/DownloadManager.Core/DownloadManager.Core.csproj" />
+    <Project Path="src/DownloadManager.Desktop/DownloadManager.Desktop.csproj" />
+  </Folder>
+</Solution>

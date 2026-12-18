@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="appTitle">Download Manager</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <h1 data-i18n="appTitle">Download Manager</h1>
+    <select id="language" aria-label="Language"></select>
+  </header>
+  <form id="config">
+    <label><span data-i18n="tokenLabel">Bridge Token</span> <input id="token" dir="ltr" type="password" required pattern="[A-Fa-f0-9]{64}" autocomplete="off"></label>
+    <div class="row">
+      <label><span data-i18n="portLabel">Server Port</span> <input id="port" type="number" dir="ltr" min="1" max="65535" required></label>
+      <label><span data-i18n="connectionsLabel">Connections</span> <input id="connections" type="number" dir="ltr" min="8" max="32" required></label>
+    </div>
+    <label class="check"><input id="autoCapture" type="checkbox"> <span data-i18n="autoCaptureLabel">Automatically capture Chrome downloads</span></label>
+    <button type="submit" data-i18n="saveTestButton">Save & Test Connection</button>
+  </form>
+  <form id="download">
+    <label><span data-i18n="directUrlLabel">Direct URL</span> <input id="url" type="url" dir="ltr" placeholder="https://" required></label>
+    <button type="submit" data-i18n="sendUrlButton">Send Download URL</button>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

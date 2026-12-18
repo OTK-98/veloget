@@ -1,0 +1,114 @@
+<Window x:Class="DownloadManager.Desktop.ProgressWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Download Details" Width="700" Height="760" MinWidth="520" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FlowDirection="LeftToRight"
+        FontFamily="Segoe UI" FontSize="14" Background="{StaticResource Canvas}">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38" ResizeBorderThickness="6" GlassFrameThickness="1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Grid Background="{StaticResource Canvas}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="38"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Border Background="#101725" BorderBrush="#1F2A3E" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Image Source="pack://application:,,,/Assets/app.ico" Width="16" Height="16" Margin="0,0,8,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock x:Name="TitleBarText" Text="Download Details" FontSize="13" FontWeight="SemiBold"
+                               Foreground="#EFF5FF" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource DialogCloseButton}" IsCancel="True"
+                        WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Path Data="M 1,1 L 9,9 M 9,1 L 1,9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.25" Width="10" Height="10" SnapsToDevicePixels="True"/>
+                </Button>
+            </Grid>
+        </Border>
+        <Grid Grid.Row="1" Margin="22,18,22,22">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock x:Name="FileName" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="JobState" Foreground="{StaticResource Muted}" Margin="0,3,0,0"/>
+            </StackPanel>
+            <Border Grid.Row="1" Padding="12" Margin="0,0,0,12" CornerRadius="10" Background="{StaticResource Surface}"
+                    BorderBrush="{StaticResource Outline}" BorderThickness="1">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,7">
+                        <TextBlock x:Name="Percent" DockPanel.Dock="Right" FontWeight="SemiBold" FlowDirection="LeftToRight"/>
+                        <TextBlock x:Name="OverallLabel" Text="Overall Progress" FontWeight="SemiBold"/>
+                    </DockPanel>
+                    <ProgressBar x:Name="Overall" Height="10" Foreground="{StaticResource Accent}" FlowDirection="LeftToRight"
+                                 AutomationProperties.Name="Overall Progress"/>
+                    <TextBlock x:Name="TotalBytes" Margin="0,9,0,0" FlowDirection="LeftToRight" Foreground="{StaticResource Muted}"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="2" Padding="12" Margin="0,0,0,12" CornerRadius="10" Background="{StaticResource Surface}"
+                    BorderBrush="{StaticResource Outline}" BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="UrlLabel" Text="URL" Foreground="{StaticResource Muted}" Margin="0,2,12,6"/>
+                    <TextBox Grid.Column="1" Grid.ColumnSpan="2" x:Name="UrlValue" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                             FlowDirection="LeftToRight" TextAlignment="Left" FontSize="12" Margin="0,0,0,6"/>
+                    <TextBlock Grid.Row="1" x:Name="PathLabel" Text="File Path" Foreground="{StaticResource Muted}" Margin="0,2,12,6"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="PathValue" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                             FlowDirection="LeftToRight" TextAlignment="Left" FontSize="12" Margin="0,0,0,6"/>
+                    <TextBlock Grid.Row="2" x:Name="ShaLabel" Text="SHA-256" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="ShaValue" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                             FlowDirection="LeftToRight" TextAlignment="Left" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
+                    <Button Grid.Row="2" Grid.Column="2" x:Name="CopyHashButton" Style="{StaticResource Action}"
+                            Content="Copy SHA-256" Click="CopySha" IsEnabled="False" Margin="8,0,0,0"/>
+                </Grid>
+            </Border>
+            <DockPanel Grid.Row="3">
+                <TextBlock x:Name="Connections" DockPanel.Dock="Top" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="Parts">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="9,6" Margin="3" BorderBrush="{StaticResource Outline}" BorderThickness="1"
+                                        Background="{StaticResource Surface}" CornerRadius="8">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Bytes}" DockPanel.Dock="Right" FlowDirection="LeftToRight"
+                                                       Foreground="{StaticResource Muted}" FontSize="11" Margin="4,0"/>
+                                            <TextBlock Text="{Binding Label}" FontSize="12"/>
+                                        </DockPanel>
+                                        <ProgressBar Margin="0,5,0,0" Height="5" FlowDirection="LeftToRight"
+                                                     Value="{Binding Percent, Mode=OneWay}" Foreground="{StaticResource Accent}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+            <CheckBox Grid.Row="4" x:Name="Shutdown" Content="Shut down device after this download finishes"
+                      Click="ShutdownChanged" Margin="0,12,0,0"/>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Download Manager Bridge",
+  "version": "0.2.2",
+  "description": "Send direct downloads to the local Windows download manager.",
+  "permissions": ["downloads", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Download Manager",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "all_frames": true
+    }
+  ]
+}

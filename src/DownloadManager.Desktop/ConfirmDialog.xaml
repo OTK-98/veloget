@@ -1,0 +1,56 @@
+<Window x:Class="DownloadManager.Desktop.ConfirmDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Confirm" Width="460" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        FontFamily="Segoe UI" FontSize="14" FlowDirection="LeftToRight" Background="{StaticResource Canvas}"
+        WindowStartupLocation="CenterOwner">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38" ResizeBorderThickness="0" GlassFrameThickness="1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Grid Background="{StaticResource Canvas}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="38"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Background="#101725" BorderBrush="#1F2A3E" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Image Source="pack://application:,,,/Assets/app.ico" Width="16" Height="16" Margin="0,0,8,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock x:Name="TitleText" FontSize="13" FontWeight="SemiBold" Foreground="#EFF5FF" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource DialogCloseButton}" IsCancel="True"
+                        WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Path Data="M 1,1 L 9,9 M 9,1 L 1,9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.25" Width="10" Height="10" SnapsToDevicePixels="True"/>
+                </Button>
+            </Grid>
+        </Border>
+        <StackPanel Grid.Row="1" Margin="20,18,20,20">
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="IconBadge" Width="40" Height="40" CornerRadius="10" Background="#3B1A24"
+                        BorderBrush="#8C384B" BorderThickness="1" VerticalAlignment="Top" Margin="0,0,14,0">
+                    <Path x:Name="IconPath" Data="M 12,3 L 22,20 H 2 Z M 12,9.5 V 14.2 M 12,17.2 V 17.4"
+                          Width="18" Height="18" Stretch="Uniform" Stroke="#FF8FA3" StrokeThickness="1.9"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="MessageText" TextWrapping="Wrap" LineHeight="21" Foreground="#EFF5FF"/>
+                    <CheckBox x:Name="OptionCheckBox" Visibility="Collapsed" Margin="0,12,0,0" Foreground="#CBD8EB"/>
+                </StackPanel>
+            </Grid>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="ConfirmButton" Style="{StaticResource DangerAction}" Click="ConfirmClick"/>
+                <Button x:Name="CancelButton" Style="{StaticResource Action}" IsCancel="True"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

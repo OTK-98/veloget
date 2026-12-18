@@ -1,0 +1,73 @@
+<Window x:Class="DownloadManager.Desktop.DownloadDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Download Setup" Width="575" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        FontFamily="Segoe UI" FontSize="14" FlowDirection="LeftToRight" Background="{StaticResource Canvas}"
+        WindowStartupLocation="CenterOwner">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38" ResizeBorderThickness="0" GlassFrameThickness="1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Grid Background="{StaticResource Canvas}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="38"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Background="#101725" BorderBrush="#1F2A3E" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Image Source="pack://application:,,,/Assets/app.ico" Width="16" Height="16" Margin="0,0,8,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock x:Name="TitleBarText" Text="Download Setup" FontSize="13" FontWeight="SemiBold"
+                               Foreground="#EFF5FF" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource DialogCloseButton}" IsCancel="True"
+                        WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Path Data="M 1,1 L 9,9 M 9,1 L 1,9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.25" Width="10" Height="10" SnapsToDevicePixels="True"/>
+                </Button>
+            </Grid>
+        </Border>
+        <StackPanel Grid.Row="1" Margin="22,18,22,22">
+            <TextBlock x:Name="Heading" Text="Download Setup" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,10"/>
+            <TextBlock x:Name="FilePreview" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,4"/>
+            <TextBlock x:Name="FileSize" Foreground="{StaticResource Muted}" Margin="0,0,0,11"/>
+            <TextBlock x:Name="UrlLabel" Text="URL" Margin="0,0,0,4"/>
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox x:Name="Url" MinHeight="32" FlowDirection="LeftToRight" TextAlignment="Left" VerticalContentAlignment="Center"
+                         AutomationProperties.Name="File URL" TextChanged="UrlChanged"/>
+                <Button Grid.Column="1" x:Name="Inspect" Style="{StaticResource Action}" Content="Media Qualities" Click="InspectMedia"/>
+            </Grid>
+            <ComboBox x:Name="Formats" Visibility="Collapsed" DisplayMemberPath="Label" Margin="0,0,0,11"
+                      AutomationProperties.Name="Format and Quality" SelectionChanged="SelectedFormatChanged"/>
+            <StackPanel x:Name="DestinationSection">
+                <TextBlock x:Name="SaveFolderLabel" Text="Save Folder" Margin="0,2,0,4"/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBox x:Name="DirectoryEntry" MinHeight="32" FlowDirection="LeftToRight" TextAlignment="Left" VerticalContentAlignment="Center"
+                             AutomationProperties.Name="Save Folder"/>
+                    <Button x:Name="BrowseButton" Grid.Column="1" Style="{StaticResource Action}" Content="Browse" Click="Browse"/>
+                </Grid>
+                <TextBlock x:Name="SaveHint" Text="Saved directly into the selected folder (duplicates are automatically numbered)."
+                           Foreground="{StaticResource Muted}" FontSize="12" Margin="0,4,0,13" TextWrapping="Wrap"/>
+                <CheckBox x:Name="ScheduleEnabled" Content="Schedule start time" Checked="ScheduleChanged" Unchecked="ScheduleChanged"/>
+                <StackPanel x:Name="ScheduleFields" Visibility="Collapsed" Orientation="Horizontal" Margin="0,8,0,0">
+                    <DatePicker x:Name="Date" Width="138" AutomationProperties.Name="Download start date"/>
+                    <TextBox x:Name="Clock" Width="72" Margin="8,0" FlowDirection="LeftToRight" TextAlignment="Left" AutomationProperties.Name="Download start time"/>
+                    <TextBlock x:Name="TimeHint" Text="Local time HH:mm" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                </StackPanel>
+            </StackPanel>
+            <TextBlock x:Name="Feedback" Margin="0,12,0,10" TextWrapping="Wrap" Foreground="{StaticResource Muted}"
+                       AutomationProperties.LiveSetting="Polite"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="Submit" Style="{StaticResource Primary}" Content="Download Now" IsDefault="True" Click="SubmitJob"/>
+                <Button x:Name="Dismiss" Style="{StaticResource Action}" Content="Close" IsCancel="True"/>
+                <Button x:Name="Reject" Style="{StaticResource Action}" Content="Reject Request" Visibility="Collapsed" Click="RejectJob"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

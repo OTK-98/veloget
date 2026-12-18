@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build solution (Release)
+        run: dotnet build DownloadManager.slnx -c Release
+
+      - name: Run integration tests
+        run: python tests/integration.py
+
+      - name: Check Chrome extension JS syntax
+        run: |
+          node --check extension/content.js
+          node --check extension/background.js
+          node --check extension/popup.js
+          node --check extension/bridge.js
+          node --check extension/i18n.js

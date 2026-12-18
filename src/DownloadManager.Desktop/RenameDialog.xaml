@@ -1,0 +1,45 @@
+<Window x:Class="DownloadManager.Desktop.RenameDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Rename File" Width="460" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        FontFamily="Segoe UI" FontSize="14" FlowDirection="LeftToRight" Background="{StaticResource Canvas}"
+        WindowStartupLocation="CenterOwner">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38" ResizeBorderThickness="0" GlassFrameThickness="1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Grid Background="{StaticResource Canvas}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="38"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Background="#101725" BorderBrush="#1F2A3E" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Image Source="pack://application:,,,/Assets/app.ico" Width="16" Height="16" Margin="0,0,8,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock x:Name="TitleBarText" Text="Rename File" FontSize="13" FontWeight="SemiBold"
+                               Foreground="#EFF5FF" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource DialogCloseButton}" IsCancel="True"
+                        WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Path Data="M 1,1 L 9,9 M 9,1 L 1,9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.25" Width="10" Height="10" SnapsToDevicePixels="True"/>
+                </Button>
+            </Grid>
+        </Border>
+        <StackPanel Grid.Row="1" Margin="22,18,22,22">
+            <TextBlock x:Name="Prompt" Text="Enter the new file name:" Margin="0,0,0,8"/>
+            <TextBox x:Name="FileNameBox" MinHeight="34" FlowDirection="LeftToRight" TextAlignment="Left"
+                     VerticalContentAlignment="Center"/>
+            <TextBlock x:Name="Feedback" Margin="0,8,0,12" TextWrapping="Wrap" Foreground="#F38BA8"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="SaveButton" Style="{StaticResource Primary}" Content="Apply" IsDefault="True" Click="Save"/>
+                <Button x:Name="CancelButton" Style="{StaticResource Action}" Content="Close" IsCancel="True"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>
