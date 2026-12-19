@@ -118,7 +118,7 @@ class Integration(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory(prefix="dm-integration-")
         self.addCleanup(self.directory.cleanup)
-        self.state = Path(self.directory.name)
+        self.state = Path(self.directory.name).resolve()
         self.origin = ThreadingHTTPServer(("127.0.0.1", 0), Origin)
         self.addCleanup(self.origin.server_close)
         threading.Thread(target=self.origin.serve_forever, daemon=True).start()
@@ -279,14 +279,14 @@ class Integration(unittest.TestCase):
         self.assertEqual(self.api("/settings/bandwidth", {"kiBPerSecond": 0})[0], 200)
         finished = self.add("/single", directory=str(destination), fileName="x" * 200 + ".bin")
         saved = self.assert_file(self.state_of(finished, "completed"))
-        self.assertEqual(saved.parent, destination)
+        self.assertEqual(saved.parent.resolve(), destination.resolve())
         self.assertEqual(saved.suffix, ".bin")
         dup1 = self.add("/single", directory=str(destination), fileName="dup.bin")
         saved1 = self.assert_file(self.state_of(dup1, "completed"))
-        self.assertEqual(saved1, destination / "dup.bin")
+        self.assertEqual(saved1.resolve(), (destination / "dup.bin").resolve())
         dup2 = self.add("/single", directory=str(destination), fileName="dup.bin")
         saved2 = self.assert_file(self.state_of(dup2, "completed"))
-        self.assertEqual(saved2, destination / "dup (1).bin")
+        self.assertEqual(saved2.resolve(), (destination / "dup (1).bin").resolve())
         keep = self.add("/pause", directory=str(destination), fileName="keep.bin")
         keep_id = keep.rsplit("/", 1)[-1].replace("-", "")
         self.wait_for(lambda: any(file.stat().st_size >= 65536
@@ -339,7 +339,7 @@ class Integration(unittest.TestCase):
             "fileName": "renamed-first.bin",
         })
         self.assertEqual(status, 200)
-        self.assertEqual(updated["outputPath"], str(renamed))
+        self.assertEqual(Path(updated["outputPath"]).resolve(), renamed.resolve())
 
         status, _ = self.api(f"/downloads/{first['id']}/remove", {"deleteFile": False})
         self.assertEqual(status, 200)
