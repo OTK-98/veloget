@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/veloget-logo.svg" width="112" height="112" alt="VeloGet Logo" />
+
 # VeloGet
 
 **A fast, modern, dark-themed multi-stream download manager for Windows — built with .NET 10 WPF, ASP.NET Core, yt-dlp/FFmpeg, and a Chrome MV3 extension.**
@@ -56,6 +58,11 @@ flowchart LR
 ```text
 .
 ├── DownloadManager.slnx                # .NET 10 solution
+├── assets/                             # Brand logo & icon assets
+│   ├── veloget-logo.svg                # Full vector app icon (squircle + mark)
+│   ├── veloget-mark.svg                # Standalone transparent vector mark
+│   ├── veloget-icon-512.png            # High-res 512×512 PNG icon
+│   └── veloget-icon-256.png            # 256×256 PNG icon
 ├── src/
 │   ├── DownloadManager.Core/           # Multi-stream HTTP engine, queue, scheduler, yt-dlp/FFmpeg wrappers
 │   │   ├── DownloadEngine.cs           # Range probing, parallel part downloads, safe assembly & naming
@@ -80,7 +87,8 @@ flowchart LR
 │       ├── BridgeStartup.cs            # Detects or spawns Bridge silently in background
 │       └── Assets/app.ico              # Multi-resolution vector-generated icon
 ├── extension/                          # Google Chrome Manifest V3 extension
-│   ├── manifest.json                   # Permissions & content script config (v0.2.2)
+│   ├── manifest.json                   # Permissions & content script config (v0.2.3)
+│   ├── icons/                          # Extension icons (16, 48, 128 PNG)
 │   ├── background.js                   # Auto-capture handoff & message relay
 │   ├── bridge.js                       # Authenticated local bridge client
 │   ├── content.js                      # YouTube action-bar icon & floating player button

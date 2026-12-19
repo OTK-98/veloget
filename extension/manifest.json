@@ -1,8 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Download Manager Bridge",
-  "version": "0.2.2",
+  "name": "VeloGet — Download Manager Bridge",
+  "version": "0.2.3",
   "description": "Send direct downloads to the local Windows download manager.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": ["downloads", "storage"],
   "host_permissions": ["http://127.0.0.1/*"],
   "background": {
@@ -10,8 +15,13 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Download Manager",
-    "default_popup": "popup.html"
+    "default_title": "VeloGet",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "content_scripts": [
     {

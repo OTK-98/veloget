@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="VeloGet logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#223146"/>
+      <stop offset="55%" stop-color="#111A2B"/>
+      <stop offset="100%" stop-color="#090F1B"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#76A6AC" stop-opacity="0.72"/>
+      <stop offset="42%" stop-color="#334866" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#263A57" stop-opacity="0.6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="49%" r="38%">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0D1424" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="topCap" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0%" stop-color="#CCFCEE"/>
+      <stop offset="100%" stop-color="#6FE8BE"/>
+    </linearGradient>
+    <linearGradient id="leftBright" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#9AF3D2"/>
+      <stop offset="100%" stop-color="#28C3A4"/>
+    </linearGradient>
+    <linearGradient id="midMint" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#6CE8C0"/>
+      <stop offset="55%" stop-color="#22B892"/>
+      <stop offset="100%" stop-color="#128A71"/>
+    </linearGradient>
+    <linearGradient id="deepEmerald" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#28A987"/>
+      <stop offset="100%" stop-color="#0C6F5C"/>
+    </linearGradient>
+    <linearGradient id="boltBright" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D2FFF0"/>
+      <stop offset="50%" stop-color="#78EBC5"/>
+      <stop offset="100%" stop-color="#28BEA0"/>
+    </linearGradient>
+    <linearGradient id="boltTeal" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6AE5BE"/>
+      <stop offset="100%" stop-color="#138E78"/>
+    </linearGradient>
+    <mask id="boltCutout">
+      <rect width="512" height="512" fill="white"/>
+      <polygon points="340,86 270,224 303,224 153,396 234,260 183,260"
+               fill="black" stroke="black" stroke-width="18" stroke-linejoin="miter" stroke-miterlimit="6"/>
+    </mask>
+  </defs>
+
+  <!-- Rounded squircle container -->
+  <rect x="20" y="20" width="472" height="472" rx="103" ry="103" fill="url(#bg)"/>
+  <rect x="20" y="20" width="472" height="472" rx="103" ry="103" fill="url(#glow)"/>
+  <rect x="21.5" y="21.5" width="469" height="469" rx="101.5" ry="101.5" fill="none" stroke="url(#rim)" stroke-width="3"/>
+
+  <!-- V wings masked cleanly around the lightning bolt -->
+  <g mask="url(#boltCutout)">
+    <!-- Left faceted wing -->
+    <polygon points="91,139 176,139 162,172 134,172" fill="url(#topCap)"/>
+    <polygon points="91,139 134,172 195,307" fill="url(#leftBright)"/>
+    <polygon points="134,172 162,172 204,248 195,307" fill="url(#midMint)"/>
+    <polygon points="176,139 224,218 204,248 162,172" fill="url(#leftBright)"/>
+
+    <!-- Right faceted wing + bottom apex -->
+    <polygon points="336,139 421,139 378,172 350,172" fill="url(#topCap)"/>
+    <polygon points="421,139 378,172 256,374 256,421" fill="url(#midMint)"/>
+    <polygon points="336,139 350,172 246,342 214,344" fill="url(#leftBright)"/>
+    <polygon points="350,172 378,172 256,374 246,342" fill="url(#deepEmerald)"/>
+    <polygon points="214,344 246,342 256,374 256,421" fill="url(#midMint)"/>
+  </g>
+
+  <!-- Diagonal supersonic lightning bolt (slim razor silhouette, 4 crystal facets) -->
+  <g>
+    <!-- Upper-left blade -->
+    <polygon points="340,86 248,242 183,260" fill="url(#boltBright)"/>
+    <!-- Upper-right facet to horizontal step -->
+    <polygon points="340,86 270,224 303,224 248,242" fill="#A6F7DB"/>
+    <!-- Lower-left slim tail facet -->
+    <polygon points="248,242 234,260 153,396" fill="url(#boltBright)"/>
+    <!-- Lower-right slim tail facet -->
+    <polygon points="303,224 153,396 248,242" fill="url(#boltTeal)"/>
+    <!-- Tiny specular ridge highlight -->
+    <polygon points="340,86 259,218 248,242" fill="#E8FFF7" opacity="0.6"/>
+  </g>
+</svg>
