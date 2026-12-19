@@ -1,4 +1,4 @@
-import { callBridge, httpUrl, settings } from "./bridge.js";
+import { callBridge, httpUrl, pairWithNativeHost, settings } from "./bridge.js";
 import { DEFAULT_LANGUAGE, LANGUAGES, isRtl, t } from "./i18n.js";
 
 const ACTIVE_STATUSES = new Set(["downloading", "queued", "awaiting_confirmation", "scheduled"]);
@@ -177,16 +177,23 @@ function schedulePolling(jobs) {
 }
 
 async function refreshStatus(adjustPanel = true) {
-  const cfg = await settings();
+  let cfg = await settings();
   currentPausedUntil = Number(cfg.capturePausedUntil) || 0;
   updatePauseUi();
 
   if (!/^[a-f0-9]{64}$/i.test(cfg.token)) {
-    setConnection("warn");
-    if (adjustPanel) settingsPanel.open = true;
-    renderRecent([]);
-    setBanner(t(currentLang, "openSettingsHint"));
-    return false;
+    const paired = await pairWithNativeHost({ ensureBridge: true, force: true });
+    if (paired) {
+      cfg = paired;
+      token.value = paired.token;
+      port.value = paired.port;
+    } else {
+      setConnection("warn");
+      if (adjustPanel) settingsPanel.open = true;
+      renderRecent([]);
+      setBanner(t(currentLang, "openSettingsHint"));
+      return false;
+    }
   }
 
   try {
@@ -201,6 +208,28 @@ async function refreshStatus(adjustPanel = true) {
     void chrome.runtime.sendMessage({ type: "refresh-badge" }).catch(() => {});
     return true;
   } catch (error) {
+    const paired = await pairWithNativeHost({ ensureBridge: true, force: true });
+    if (paired) {
+      token.value = paired.token;
+      port.value = paired.port;
+      try {
+        const jobs = await callBridge(paired, "/downloads", undefined, { timeoutMs: 4500, allowAutoPair: false });
+        setConnection("online");
+        if (adjustPanel) settingsPanel.open = false;
+        renderRecent(jobs);
+        schedulePolling(jobs);
+        if (statusBanner.textContent === t(currentLang, "openSettingsHint")) {
+          setBanner("");
+        }
+        void chrome.runtime.sendMessage({ type: "refresh-badge" }).catch(() => {});
+        return true;
+      } catch (retryError) {
+        setConnection("offline");
+        if (adjustPanel) settingsPanel.open = true;
+        setBanner(retryError.message, "error");
+        return false;
+      }
+    }
     setConnection("offline");
     if (adjustPanel) settingsPanel.open = true;
     setBanner(error.message, "error");

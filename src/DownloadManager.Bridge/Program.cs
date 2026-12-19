@@ -2,7 +2,11 @@ using System.Net;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
+using DownloadManager.Bridge;
 using DownloadManager.Core;
+
+if (NativeMessagingHost.ShouldRun(args))
+    return await NativeMessagingHost.RunAsync(args);
 
 const int defaultPort = 47831;
 var portText = Environment.GetEnvironmentVariable("DM_PORT");
@@ -275,6 +279,7 @@ if (autoInstall)
         catch (OperationCanceledException) { }
     }));
 await app.RunAsync();
+return 0;
 
 static IResult Change(Func<DownloadJob?> action)
 {

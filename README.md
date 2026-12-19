@@ -22,7 +22,8 @@
 
 - **Parallel Multi-Stream Engine (`8–32` connections):** Probes HTTP/HTTPS range support, splits large files into parallel segments with `If-Match` / `ETag` integrity verification, streams parts directly to disk, and supports reliable **pause/resume across restarts**.
 - **Media, 4K Video & Playlists (`yt-dlp` + `FFmpeg`):** Inspects available formats and resolutions (up to 4K), downloads and muxes **MP4 / MKV**, extracts **MP3 / M4A** audio, and handles **YouTube playlists & batch URLs** with a preferred quality preset. Includes persistent `yt-dlp` caching, a 10-minute in-memory inspection cache with in-flight deduplication, 4 concurrent fragments for faster HLS/DASH transfers, and accurate vertical resolution labels (e.g., `1080p FHD` / `720p HD` for Reels & Shorts via `min(width, height)`).
-- **Chrome Extension (Manifest V3 — `v0.3.1`):**
+- **Chrome Extension (Manifest V3 — `v0.4.0`):**
+  - **Zero-Config Native Messaging Pairing:** Connects automatically to `DownloadManager.Bridge.exe` (`com.veloget.bridge`) — no manual token copy/paste needed! Also starts the local bridge automatically when needed.
   - **Fluent Dark Popup:** Live connection status pill (`Connected` / `Offline` / `Setup needed`), active/recent downloads list with progress bars and inline Pause/Resume buttons, collapsible **Connection & Capture Settings**, show/hide token toggle, and a live toolbar status badge (`!`, `II`, or active job count).
   - **Smart Auto-Capture & Context Menu:** Captures browser downloads automatically (falling back cleanly to Chrome on failure or HTML responses) with **minimum file size (MB)**, **excluded domains**, and a **10-minute pause** toggle — plus a right-click **Download with VeloGet** context menu for links, videos, and audio.
   - **YouTube Watch, Shorts & Playlists:** Embeds a circular download button inside **YouTube's action bar** next to Like / Share / Save (adapts to dark & light mode, works with SPA navigation), plus Shorts action-bar and Playlist header support.
@@ -80,11 +81,13 @@ flowchart LR
 │   │   ├── MediaEngine.cs              # URL normalization, caching, format/playlist inspection & yt-dlp/FFmpeg execution
 │   │   ├── MediaTools.cs               # Auto-discovery, yt-dlp cache dir & SHA-256-verified tool installation
 │   │   └── DownloadJob.cs              # Immutable job/progress models & typed exceptions
-│   ├── DownloadManager.Bridge/         # Local Kestrel REST server (127.0.0.1:47831)
-│   │   ├── Program.cs                  # Authenticated /v1/* HTTP API endpoints
+│   ├── DownloadManager.Bridge/         # Local Kestrel REST server (127.0.0.1:47831) & Native Messaging Host
+│   │   ├── Program.cs                  # Authenticated /v1/* HTTP API endpoints & native host entry
+│   │   ├── NativeMessagingHost.cs      # Framed stdio Native Messaging host (com.veloget.bridge)
 │   │   └── MediaInspections.cs         # URL-normalized inspection cache, deduplication & prefetch tracker
 │   └── DownloadManager.Desktop/        # Fluent Dark WPF desktop client
 │       ├── MainWindow.xaml(.cs)        # Custom WindowChrome, DataGrid, context menu, tray, search, speed pill
+│       ├── BrowserIntegration.cs       # HKCU Native Messaging & Chrome/Edge/Brave extension registration
 │       ├── DownloadDialog.xaml(.cs)    # Add URL, media format picker, folder & scheduling dialog
 │       ├── BatchDialog.xaml(.cs)       # Batch URL & YouTube playlist fetcher
 │       ├── ProgressWindow.xaml(.cs)    # Live per-connection bars, properties, SHA-256 calculator
@@ -114,6 +117,10 @@ flowchart LR
 │           ├── screens/                # HomeScreen, DownloadsScreen, BatchScreen, SettingsScreen
 │           ├── components/             # QualitySheet, TaskCard
 │           └── theme/                  # VeloGetTheme
+├── installer/
+│   └── VeloGet.iss                     # Inno Setup 6 Windows installer (VeloGet-Setup.exe)
+├── scripts/
+│   └── build-store-extension.py        # Builds Chrome Web Store compliant zip & promo PNGs
 └── tests/
     └── integration.py                  # End-to-end integration tests with local HTTP/media origin
 ```
@@ -138,11 +145,12 @@ No developer tools or .NET installation required:
 
 1. Go to the **[Latest Release](https://github.com/OTK-98/veloget/releases/latest)**.
 2. Download:
-   - **`veloget-windows-x64.zip`** — self-contained Windows 10/11 (x64) desktop app + background bridge.
-   - **`veloget-extension.zip`** — Chrome / Edge / Brave extension package.
+   - **`VeloGet-Setup.exe`** *(Recommended)* — one-click Windows 10/11 (x64) installer that installs VeloGet, creates shortcuts, registers Native Messaging auto-pairing, and enables automatic browser extension installation for **Chrome, Edge, Brave, and Vivaldi**.
+   - **`veloget-windows-x64.zip`** — portable self-contained Windows 10/11 (x64) desktop app + background bridge.
+   - **`veloget-extension.zip`** — full Chrome / Edge / Brave extension package for manual unpacked installation (also see the **[Chrome Web Store listing](https://chromewebstore.google.com/detail/jnfcbjbkhhmcfjiolgpiecpgkfigdgjg)** for the store integration module).
    - **`veloget-android.apk`** — Android 7.0+ (arm64-v8a / armeabi-v7a / x86_64) APK with bundled `yt-dlp` & `FFmpeg`.
-   - **`SHA256SUMS.txt`** — SHA-256 checksums to verify the archives and APK.
-3. Extract `veloget-windows-x64.zip` and double-click **`DownloadManager.Desktop.exe`**.
+   - **`SHA256SUMS.txt`** — SHA-256 checksums to verify the installer, archives, and APK.
+3. Run **`VeloGet-Setup.exe`** (or extract `veloget-windows-x64.zip` and double-click **`DownloadManager.Desktop.exe`**).
 
 > **Windows SmartScreen note:** Because releases are currently unsigned, Windows may display *"Windows protected your PC"* on first launch. Click **More info → Run anyway**.
 
@@ -175,16 +183,16 @@ Launch `dist\DownloadManager\DownloadManager.Desktop.exe` directly — no termin
 
 ## Chrome Extension Setup
 
-1. Click the **Extension Token** pill button in the bottom bar of VeloGet to copy your local security token to the clipboard.
-   *(Or read it manually in PowerShell: `Get-Content (Join-Path $env:LOCALAPPDATA 'DownloadManager\bridge.token')`)*
-2. Download and extract **`veloget-extension.zip`** from the [Latest Release](https://github.com/OTK-98/veloget/releases/latest) (or use the `extension/` folder if you cloned the repo).
-3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted extension folder.
-4. Click the **VeloGet** extension icon (settings expand automatically until connected):
-   - Expand **Connection & Capture Settings** if collapsed, then paste the 64-character bridge token (use **Show/Hide** to double-check).
-   - Keep port `47831` and connections `16` (adjustable from `8` to `32`).
-   - Optionally configure **minimum capture size (MB)**, **excluded domains**, **Automatically capture Chrome downloads** (with a quick **Pause 10m** toggle), and **Pre-load video qualities for faster opening**.
-   - Choose your preferred language and click **Save & Test Connection**.
-5. Browse supported media pages — the button appears in **YouTube** Watch / Shorts / Playlists headers and over players on **TikTok** (`For You` / `Following` / `Explore`), **Instagram**, **X / Twitter**, **Facebook**, and other sites. You can also right-click any link, video, or audio element and choose **Download with VeloGet**.
+### Option A: Automatic Setup (Recommended)
+1. Install **`VeloGet-Setup.exe`** from the [Latest Release](https://github.com/OTK-98/veloget/releases/latest) with **"Automatically install and connect browser extension"** checked.
+2. Open Chrome, Edge, Brave, or Vivaldi and click **Enable extension** when prompted — **VeloGet Integration Module** (`jnfcbjbkhhmcfjiolgpiecpgkfigdgjg`, [Chrome Web Store](https://chromewebstore.google.com/detail/jnfcbjbkhhmcfjiolgpiecpgkfigdgjg)) automatically pairs with your desktop app via Native Messaging with **zero token copy/paste**.
+
+### Option B: Full Unpacked Extension (Manual — GitHub `veloget-extension.zip`)
+1. Download and extract **`veloget-extension.zip`** from the [Latest Release](https://github.com/OTK-98/veloget/releases/latest) (or use the `extension/` folder if you cloned the repo).
+2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted extension folder.
+3. If using the unpacked extension, copy its 32-character ID into `%LOCALAPPDATA%\DownloadManager\allowed-extensions.txt` (for automatic Native Messaging pairing) **or** click the **Extension Token** pill button in VeloGet's bottom bar and paste it into the popup's **Connection & Capture Settings**.
+   *(Or read the token manually in PowerShell: `Get-Content (Join-Path $env:LOCALAPPDATA 'DownloadManager\bridge.token')`)*
+4. Browse supported media pages — the button appears in **YouTube** Watch / Shorts / Playlists headers and over players on **TikTok** (`For You` / `Following` / `Explore`), **Instagram**, **X / Twitter**, **Facebook**, and other sites. You can also right-click any link, video, or audio element and choose **Download with VeloGet**.
 
 ---
 

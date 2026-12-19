@@ -13,8 +13,8 @@ The **VeloGet** browser extension is a local companion for the VeloGet Windows d
 - No analytics, telemetry, ads, or third-party tracking scripts are used.
 - No tokens, URLs, or personal data are ever transmitted to any remote server controlled by the VeloGet developers or third parties.
 
-## Network Communication
-The extension's host permission is restricted exclusively to `http://127.0.0.1/*` (localhost loopback). All communication stays between your browser and your local VeloGet desktop application, protected by a random 64-character bearer token generated on your machine.
+## Network Communication & Native Messaging
+The extension's host permission is restricted exclusively to `http://127.0.0.1/*` (localhost loopback). It also uses the browser's `nativeMessaging` permission solely to communicate locally with the companion VeloGet bridge (`com.veloget.bridge` / `DownloadManager.Bridge.exe`) installed on your own Windows PC so the extension can pair automatically and start the local bridge when needed. All communication stays strictly on your device, protected by a random 64-character bearer token generated locally on your machine.
 
 ## Data Control
 You can inspect, change, or clear all stored extension settings at any time from the extension popup or by removing the extension in your browser settings.

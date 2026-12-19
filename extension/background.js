@@ -1,4 +1,4 @@
-import { callBridge, httpUrl, isDomainExcluded, settings } from "./bridge.js";
+import { callBridge, httpUrl, isDomainExcluded, pairWithNativeHost, settings } from "./bridge.js";
 import { DEFAULT_LANGUAGE, getContentStrings, isRtl, t } from "./i18n.js";
 
 const MENU_ID = "veloget-download-link";
@@ -71,13 +71,13 @@ async function broadcastLanguage(lang) {
 chrome.runtime.onInstalled.addListener(() => {
   ensureBadgeAlarm();
   void setupContextMenu();
-  void refreshBadge();
+  void pairWithNativeHost({ ensureBridge: true }).finally(() => refreshBadge());
 });
 
 chrome.runtime.onStartup.addListener(() => {
   ensureBadgeAlarm();
   void setupContextMenu();
-  void refreshBadge();
+  void pairWithNativeHost({ ensureBridge: true }).finally(() => refreshBadge());
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
@@ -180,6 +180,12 @@ const CONTENT_MESSAGE_TYPES = new Set([
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id || sender.tab?.incognito) return;
   const type = message?.type;
+  if (type === "auto-pair") {
+    void pairWithNativeHost({ ensureBridge: true, force: true })
+      .then((paired) => reply({ ok: Boolean(paired), config: paired }))
+      .catch(() => reply({ ok: false, config: null }));
+    return true;
+  }
   if (type === "refresh-badge") {
     void refreshBadge()
       .then(() => reply({ ok: true }))

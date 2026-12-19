@@ -1,10 +1,12 @@
 import { DEFAULT_LANGUAGE, t } from "./i18n.js";
 
+export const NATIVE_HOST_NAME = "com.veloget.bridge";
+
 export const defaults = {
   token: "",
   port: 47831,
   connections: 16,
-  autoCapture: false,
+  autoCapture: true,
   minCaptureSizeMB: 1,
   excludedDomains: "",
   capturePausedUntil: 0,
@@ -13,8 +15,50 @@ export const defaults = {
   language: DEFAULT_LANGUAGE,
 };
 
+let pairingPromise = null;
+let lastPairAttemptMs = 0;
+
 export function settings() {
   return chrome.storage.local.get(defaults);
+}
+
+export async function pairWithNativeHost({ ensureBridge = true, force = false } = {}) {
+  const now = Date.now();
+  if (pairingPromise) return pairingPromise;
+  if (!force && now - lastPairAttemptMs < 4000) return null;
+  if (!chrome.runtime?.sendNativeMessage) return null;
+
+  lastPairAttemptMs = now;
+  pairingPromise = new Promise((resolve) => {
+    try {
+      chrome.runtime.sendNativeMessage(
+        NATIVE_HOST_NAME,
+        { type: "get-config", ensureBridge: Boolean(ensureBridge) },
+        (response) => {
+          if (chrome.runtime.lastError || !response?.ok) {
+            resolve(null);
+            return;
+          }
+          const rawToken = typeof response.token === "string" ? response.token.trim().toUpperCase() : "";
+          const rawPort = Number(response.port);
+          if (!/^[A-F0-9]{64}$/.test(rawToken) || !Number.isInteger(rawPort) || rawPort < 1024 || rawPort > 65535) {
+            resolve(null);
+            return;
+          }
+          void chrome.storage.local.set({ token: rawToken, port: rawPort })
+            .then(() => settings())
+            .then((merged) => resolve({ ...merged, token: rawToken, port: rawPort }))
+            .catch(() => resolve(null));
+        },
+      );
+    } catch {
+      resolve(null);
+    }
+  }).finally(() => {
+    pairingPromise = null;
+  });
+
+  return pairingPromise;
 }
 
 export function httpUrl(value) {
@@ -56,9 +100,15 @@ function defaultTimeoutFor(path, method) {
   return 8000;
 }
 
-export async function callBridge(config, path, body, { timeoutMs } = {}) {
+export async function callBridge(config, path, body, { timeoutMs, allowAutoPair = true } = {}) {
   const lang = config.language ?? DEFAULT_LANGUAGE;
   if (!/^[a-f0-9]{64}$/i.test(config.token)) {
+    if (allowAutoPair) {
+      const paired = await pairWithNativeHost({ ensureBridge: true });
+      if (paired) {
+        return callBridge(paired, path, body, { timeoutMs, allowAutoPair: false });
+      }
+    }
     throw new Error(t(lang, "missingToken"));
   }
   const method = body === undefined ? "GET" : "POST";
@@ -78,9 +128,23 @@ export async function callBridge(config, path, body, { timeoutMs } = {}) {
       signal: AbortSignal.timeout(timeout),
     });
   } catch {
+    if (allowAutoPair) {
+      const paired = await pairWithNativeHost({ ensureBridge: true, force: true });
+      if (paired) {
+        return callBridge(paired, path, body, { timeoutMs, allowAutoPair: false });
+      }
+    }
     throw new Error(t(lang, "bridgeUnreachable"));
   }
-  if (response.status === 401) throw new Error(t(lang, "tokenMismatch"));
+  if (response.status === 401) {
+    if (allowAutoPair) {
+      const paired = await pairWithNativeHost({ ensureBridge: true, force: true });
+      if (paired) {
+        return callBridge(paired, path, body, { timeoutMs, allowAutoPair: false });
+      }
+    }
+    throw new Error(t(lang, "tokenMismatch"));
+  }
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
     throw new Error(result.error ?? `HTTP ${response.status}`);
