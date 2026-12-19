@@ -5,22 +5,67 @@ using System.Text.Json;
 
 namespace DownloadManager.Core;
 
-public sealed record MediaOption(string Id, string Container, int? Height, long? ApproximateSize);
+public sealed record MediaOption(string Id, string Container, int? Height, long? ApproximateSize, int? Width = null);
 public sealed record MediaInfo(string Title, IReadOnlyList<MediaOption> Options);
 public sealed record PlaylistEntry(string Url, string Title);
 public sealed record PlaylistInfo(string Title, IReadOnlyList<PlaylistEntry> Entries);
 
 public sealed class MediaEngine(MediaTools tools)
 {
-    private sealed record Format(int? Height, bool Video, bool Audio, long? Size);
+    private sealed record Format(int? Height, int? Width, bool Video, bool Audio, long? Size);
+
+    public static Uri NormalizeMediaUri(Uri uri)
+    {
+        var host = uri.Host.ToLowerInvariant();
+        if (host is "youtu.be")
+        {
+            var id = uri.AbsolutePath.Trim('/').Split('/')[0];
+            if (IsValidYouTubeId(id))
+                return new Uri($"https://www.youtube.com/watch?v={id}");
+        }
+        else if (host is "youtube.com" or "www.youtube.com" or "m.youtube.com" or "music.youtube.com" or "youtube-nocookie.com" or "www.youtube-nocookie.com")
+        {
+            var path = uri.AbsolutePath;
+            if (path.Equals("/watch", StringComparison.OrdinalIgnoreCase))
+            {
+                var id = ReadQueryParam(uri.Query, "v");
+                if (IsValidYouTubeId(id))
+                    return new Uri($"https://www.youtube.com/watch?v={id}");
+            }
+            else if (path.StartsWith("/shorts/", StringComparison.OrdinalIgnoreCase))
+            {
+                var id = path["/shorts/".Length..].Trim('/').Split('/')[0];
+                if (IsValidYouTubeId(id))
+                    return new Uri($"https://www.youtube.com/watch?v={id}");
+            }
+        }
+        return uri;
+    }
+
+    private static bool IsValidYouTubeId(string? id) =>
+        id is { Length: >= 6 and <= 20 } && id.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-');
+
+    private static string? ReadQueryParam(string query, string name)
+    {
+        foreach (var pair in query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var eq = pair.IndexOf('=');
+            if (eq > 0 && pair[..eq].Equals(name, StringComparison.OrdinalIgnoreCase))
+                return Uri.UnescapeDataString(pair[(eq + 1)..]);
+        }
+        return null;
+    }
 
     public async Task<MediaInfo> InspectAsync(Uri uri, CancellationToken token)
     {
+        var target = NormalizeMediaUri(uri);
         var (ytDlp, ffmpeg) = await tools.EnsureAsync(token);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(TimeSpan.FromSeconds(65));
         var output = await RunAsync(ytDlp,
-            [.. Common(ffmpeg), "--dump-single-json", "--skip-download", "--", uri.AbsoluteUri],
+            [.. Common(ffmpeg, socketTimeout: 15), "--no-warnings", "--no-check-formats",
+                "--extractor-args", "youtube:skip=translated_subs",
+                "--dump-single-json", "--skip-download", "--", target.AbsoluteUri],
             AppContext.BaseDirectory, null, deadline.Token);
         using var json = JsonDocument.Parse(output);
         var info = json.RootElement;
@@ -36,8 +81,8 @@ public sealed class MediaEngine(MediaTools tools)
         {
             var f = group.Last();
             var estimate = f.Audio ? f.Size : f.Size + audio?.Size;
-            options.Add(new MediaOption($"mp4-{group.Key}", "mp4", group.Key, estimate));
-            options.Add(new MediaOption($"mkv-{group.Key}", "mkv", group.Key, estimate));
+            options.Add(new MediaOption($"mp4-{group.Key}", "mp4", group.Key, estimate, f.Width));
+            options.Add(new MediaOption($"mkv-{group.Key}", "mkv", group.Key, estimate, f.Width));
         }
         if (options.Count == 0 && formats.Any(f => f.Video))
         {
@@ -62,8 +107,8 @@ public sealed class MediaEngine(MediaTools tools)
         string[] args =
         [
             "--ignore-config", "--no-plugin-dirs", "--no-cookies", "--socket-timeout", "20",
-            "--no-cache-dir", "--js-runtimes", "node", "--ffmpeg-location", ffmpeg,
-            "--flat-playlist", "--dump-single-json", "--skip-download", "--", uri.AbsoluteUri
+            "--cache-dir", tools.EnsureCacheDirectory(), "--js-runtimes", "node", "--ffmpeg-location", ffmpeg,
+            "--no-warnings", "--flat-playlist", "--dump-single-json", "--skip-download", "--", uri.AbsoluteUri
         ];
         var output = await RunAsync(ytDlp, args, AppContext.BaseDirectory, null, deadline.Token);
         using var json = JsonDocument.Parse(output);
@@ -118,7 +163,7 @@ public sealed class MediaEngine(MediaTools tools)
         List<string> args =
         [
             .. Common(ffmpeg), "--continue", "--no-overwrites", "--retries", "4", "--fragment-retries", "4",
-            "--concurrent-fragments", "1", "--format", selector, "--merge-output-format", "mkv",
+            "--concurrent-fragments", "4", "--format", selector, "--merge-output-format", "mkv",
             "--output", "source.%(ext)s", "--no-simulate", "--newline", "--progress", "--progress-delta", "0.4",
             "--progress-template", "download:DM_PROGRESS %(info.format_id)s|%(progress)j",
             "--print", "after_move:DM_FILE %(filepath)s"
@@ -187,10 +232,11 @@ public sealed class MediaEngine(MediaTools tools)
         }
     }
 
-    private static IEnumerable<string> Common(string ffmpeg) =>
+    private IEnumerable<string> Common(string ffmpeg, int socketTimeout = 20) =>
     [
-        "--ignore-config", "--no-plugin-dirs", "--no-playlist", "--no-cookies", "--socket-timeout", "20",
-        "--no-cache-dir", "--js-runtimes", "node", "--ffmpeg-location", ffmpeg
+        "--ignore-config", "--no-plugin-dirs", "--no-playlist", "--no-cookies",
+        "--socket-timeout", socketTimeout.ToString(CultureInfo.InvariantCulture),
+        "--cache-dir", tools.EnsureCacheDirectory(), "--js-runtimes", "node", "--ffmpeg-location", ffmpeg
     ];
 
     private static Format? ReadFormat(JsonElement value)
@@ -201,12 +247,14 @@ public sealed class MediaEngine(MediaTools tools)
         var video = String(value, "vcodec");
         var ext = String(value, "ext");
         var height = Number(value, "height");
+        var width = Number(value, "width");
         var hasVideo = video is not null and not "none" || height is > 0 ||
                        video is null && ext is "mp4" or "webm" or "mkv" or "mov" or "m4v" or "ts";
         var hasAudio = audio is not null and not "none" ||
                        audio is null && (hasVideo || ext is "mp3" or "m4a" or "ogg" or "opus" or "wav" or "flac");
         return hasVideo || hasAudio
             ? new Format(height is > 0 and <= 32768 ? (int?)height : null,
+                width is > 0 and <= 32768 ? (int?)width : null,
                 hasVideo, hasAudio, Number(value, "filesize") ?? Number(value, "filesize_approx"))
             : null;
     }

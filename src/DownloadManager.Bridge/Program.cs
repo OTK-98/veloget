@@ -114,7 +114,12 @@ app.MapPost("/v1/media/inspect", (InspectRequest input) =>
 {
     try
     {
-        var id = mediaInspections.Start(DownloadEngine.ParseUrl(input.Url));
+        var started = mediaInspections.Start(DownloadEngine.ParseUrl(input.Url), input.Prefetch);
+        if (started is null)
+            return Results.Accepted(null, new { id = (Guid?)null, status = "skipped" });
+        var (id, inspection) = started.Value;
+        if (inspection.Task.IsCompletedSuccessfully)
+            return Results.Accepted($"/v1/media/inspect/{id}", new { id, status = "ready", media = inspection.Task.Result });
         return Results.Accepted($"/v1/media/inspect/{id}", new { id, status = "pending" });
     }
     catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
@@ -170,7 +175,7 @@ app.MapPost("/v1/downloads", async (DownloadRequest input, HttpContext context) 
         if (input.VerifyBrowserDownload)
         {
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
-            deadline.CancelAfter(TimeSpan.FromSeconds(3));
+            deadline.CancelAfter(TimeSpan.FromSeconds(8));
             var metadata = await engine.VerifyBrowserDownloadAsync(uri, input.ExpectedMime, deadline.Token);
             fileName ??= metadata.FileName;
             size = metadata.Size ?? size;
@@ -300,7 +305,7 @@ internal sealed record RemoveRequest(bool? DeleteFile = null);
 internal sealed record UpdatePathRequest(string OutputPath, string FileName);
 internal sealed record BatchItemRequest(string? Url, string? Title);
 internal sealed record BatchRequest(BatchItemRequest[]? Items, string? Mode, int? MaxHeight = null, string? Directory = null);
-internal sealed record InspectRequest(string? Url);
+internal sealed record InspectRequest(string? Url, bool Prefetch = false);
 internal sealed record MediaRequest(Guid InspectionId, string OptionId, bool FromBrowser = false,
     string? Directory = null, DateTimeOffset? ScheduledAt = null);
 internal sealed record Confirmation(string? Directory, DateTimeOffset? ScheduledAt);

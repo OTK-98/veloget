@@ -5,6 +5,11 @@ export const defaults = {
   port: 47831,
   connections: 16,
   autoCapture: false,
+  minCaptureSizeMB: 1,
+  excludedDomains: "",
+  capturePausedUntil: 0,
+  prefetchMedia: true,
+  preferredQuality: "",
   language: DEFAULT_LANGUAGE,
 };
 
@@ -23,15 +28,45 @@ export function httpUrl(value) {
   }
 }
 
-export async function callBridge(config, path, body) {
+export function isDomainExcluded(urlString, excludedDomains) {
+  if (!urlString || !excludedDomains) return false;
+  let host;
+  try {
+    host = new URL(urlString).hostname.toLowerCase().replace(/\.+$/, "");
+  } catch {
+    return false;
+  }
+  if (!host) return false;
+  const entries = String(excludedDomains)
+    .split(/[\s,;]+/)
+    .map((item) => item.trim().toLowerCase().replace(/^\*?\./, "").replace(/\.+$/, ""))
+    .filter(Boolean);
+  for (const domain of entries) {
+    if (host === domain || host.endsWith(`.${domain}`)) return true;
+  }
+  return false;
+}
+
+function defaultTimeoutFor(path, method) {
+  if (path === "/health") return 3500;
+  if (path === "/media/playlist") return 45000;
+  if (method === "POST" && (path === "/downloads" || path === "/media/downloads" || path === "/media/batch")) {
+    return 15000;
+  }
+  return 8000;
+}
+
+export async function callBridge(config, path, body, { timeoutMs } = {}) {
   const lang = config.language ?? DEFAULT_LANGUAGE;
   if (!/^[a-f0-9]{64}$/i.test(config.token)) {
     throw new Error(t(lang, "missingToken"));
   }
+  const method = body === undefined ? "GET" : "POST";
+  const timeout = timeoutMs ?? defaultTimeoutFor(path, method);
   let response;
   try {
     response = await fetch(`http://127.0.0.1:${config.port}/v1${path}`, {
-      method: body === undefined ? "GET" : "POST",
+      method,
       headers: {
         Authorization: `Bearer ${config.token}`,
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
@@ -40,7 +75,7 @@ export async function callBridge(config, path, body) {
       cache: "no-store",
       credentials: "omit",
       redirect: "error",
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(timeout),
     });
   } catch {
     throw new Error(t(lang, "bridgeUnreachable"));

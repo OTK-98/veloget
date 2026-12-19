@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
   "name": "VeloGet — Download Manager Bridge",
-  "version": "0.2.3",
-  "description": "Send direct downloads to the local Windows download manager.",
+  "version": "0.3.0",
+  "description": "VeloGet companion extension: accelerate downloads, capture browser links, and pick media qualities via your local Windows app.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": ["downloads", "storage"],
+  "permissions": ["downloads", "storage", "contextMenus", "alarms"],
   "host_permissions": ["http://127.0.0.1/*"],
   "background": {
     "service_worker": "background.js",

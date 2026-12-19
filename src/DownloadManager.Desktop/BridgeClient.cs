@@ -72,7 +72,7 @@ internal sealed class BridgeClient : IDisposable
         var pending = await SendAsync<Inspection>("media/inspect", new { url }, deadline.Token);
         while (pending.Status == "pending")
         {
-            await Task.Delay(1000, deadline.Token);
+            await Task.Delay(250, deadline.Token);
             pending = await SendAsync<Inspection>($"media/inspect/{pending.Id}", token: deadline.Token);
         }
         if (pending.Media is null)
@@ -127,8 +127,15 @@ internal sealed record Part(int Number, long ReceivedBytes, long? TotalBytes)
 }
 internal sealed record Inspection(Guid Id, string Status, Media? Media, string? Error);
 internal sealed record Media(string Title, Format[] Options);
-internal sealed record Format(string Id, string Container, int? Height, long? ApproximateSize)
+internal sealed record Format(string Id, string Container, int? Height, long? ApproximateSize, int? Width = null)
 {
-    public string Label => $"{Container.ToUpperInvariant()} · " + (Height is { } h ? $"{h}p"
-        : Container is "mp3" or "m4a" ? L10n.T("FormatAudio") : L10n.T("FormatOriginal"));
+    public string Label
+    {
+        get
+        {
+            var res = Width is > 0 && Height is > 0 ? Math.Min(Width.Value, Height.Value) : Height;
+            return $"{Container.ToUpperInvariant()} · " + (res is { } h ? $"{h}p"
+                : Container is "mp3" or "m4a" ? L10n.T("FormatAudio") : L10n.T("FormatOriginal"));
+        }
+    }
 }

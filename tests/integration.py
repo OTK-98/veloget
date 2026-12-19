@@ -467,6 +467,12 @@ class Integration(unittest.TestCase):
                 return item if item["status"] != "pending" else None
             info = self.wait_for(inspected)
             self.assertEqual(info["status"], "ready", info)
+            # Second inspection of the same URL must hit the in-memory cache immediately.
+            cached_status, cached = self.api("/media/inspect", {"url": self.url + "/media/" + endpoint})
+            self.assertEqual(cached_status, 202)
+            self.assertEqual(cached["status"], "ready", cached)
+            self.assertEqual(cached["id"], inspect["id"])
+            self.assertEqual(cached["media"]["title"], info["media"]["title"])
             options = {}
             for option in info["media"]["options"]:
                 options.setdefault(option["container"], option)

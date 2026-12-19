@@ -11,6 +11,23 @@ namespace DownloadManager.Core;
 public sealed class MediaTools(string directory, bool autoInstall)
 {
     private readonly SemaphoreSlim setup = new(1);
+    public string CacheDirectory => Path.Combine(directory, "yt-dlp-cache");
+
+    public string EnsureCacheDirectory()
+    {
+        try
+        {
+            Directory.CreateDirectory(CacheDirectory);
+            return CacheDirectory;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            var fallback = Path.Combine(Path.GetTempPath(), "veloget-yt-dlp-cache");
+            Directory.CreateDirectory(fallback);
+            return fallback;
+        }
+    }
+
     private sealed record ReleaseAsset(Uri Url, string Sha256, long Size);
     private static readonly HttpClient Client = new(new SocketsHttpHandler
     {

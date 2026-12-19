@@ -3,28 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="appTitle">Download Manager</title>
+  <title data-i18n="appTitle">VeloGet</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <header class="header">
-    <h1 data-i18n="appTitle">Download Manager</h1>
+    <div class="brand">
+      <img src="icons/icon48.png" alt="" class="logo" width="28" height="28">
+      <div class="brand-text">
+        <h1 data-i18n="appTitle">VeloGet</h1>
+        <span id="connPill" class="conn-pill warn">
+          <span class="dot"></span>
+          <span id="connLabel" data-i18n="statusSetupNeeded">Setup needed</span>
+        </span>
+      </div>
+    </div>
     <select id="language" aria-label="Language"></select>
   </header>
-  <form id="config">
-    <label><span data-i18n="tokenLabel">Bridge Token</span> <input id="token" dir="ltr" type="password" required pattern="[A-Fa-f0-9]{64}" autocomplete="off"></label>
-    <div class="row">
-      <label><span data-i18n="portLabel">Server Port</span> <input id="port" type="number" dir="ltr" min="1" max="65535" required></label>
-      <label><span data-i18n="connectionsLabel">Connections</span> <input id="connections" type="number" dir="ltr" min="8" max="32" required></label>
+
+  <section class="card">
+    <form id="download" class="url-form">
+      <label class="sr-only" for="url" data-i18n="directUrlLabel">Direct URL</label>
+      <div class="url-row">
+        <input id="url" type="url" dir="ltr" placeholder="https://" required autocomplete="off">
+        <button type="submit" class="btn-primary" data-i18n="sendUrlButton">Send</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card controls-card">
+    <div class="toggle-row">
+      <label class="switch-label" for="autoCapture">
+        <input id="autoCapture" type="checkbox">
+        <span data-i18n="autoCaptureLabel">Automatically capture Chrome downloads</span>
+      </label>
+      <button id="pauseToggle" type="button" class="pill-btn" hidden>Pause 10m</button>
     </div>
-    <label class="check"><input id="autoCapture" type="checkbox"> <span data-i18n="autoCaptureLabel">Automatically capture Chrome downloads</span></label>
-    <button type="submit" data-i18n="saveTestButton">Save & Test Connection</button>
-  </form>
-  <form id="download">
-    <label><span data-i18n="directUrlLabel">Direct URL</span> <input id="url" type="url" dir="ltr" placeholder="https://" required></label>
-    <button type="submit" data-i18n="sendUrlButton">Send Download URL</button>
-  </form>
-  <p id="status" role="status" aria-live="polite"></p>
+    <div class="toggle-row">
+      <label class="switch-label" for="prefetchMedia">
+        <input id="prefetchMedia" type="checkbox">
+        <span data-i18n="prefetchMediaLabel">Pre-load video qualities for faster opening</span>
+      </label>
+    </div>
+    <div id="pauseInfo" class="muted small" hidden></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2 data-i18n="recentDownloadsTitle">Recent Downloads</h2>
+    </div>
+    <div id="recentList" class="recent-list">
+      <p id="recentEmpty" class="muted small" data-i18n="noRecentDownloads">No downloads yet.</p>
+    </div>
+  </section>
+
+  <details id="settingsPanel" class="card settings-card">
+    <summary data-i18n="settingsSection">Connection &amp; Capture Settings</summary>
+    <form id="config" class="settings-form">
+      <label>
+        <span data-i18n="tokenLabel">Bridge Token</span>
+        <div class="token-row">
+          <input id="token" dir="ltr" type="password" required pattern="[A-Fa-f0-9]{64}" autocomplete="off">
+          <button id="toggleToken" type="button" class="btn-ghost" data-i18n="showToken">Show</button>
+        </div>
+      </label>
+      <div class="row">
+        <label><span data-i18n="portLabel">Server Port</span> <input id="port" type="number" dir="ltr" min="1" max="65535" required></label>
+        <label><span data-i18n="connectionsLabel">Connections</span> <input id="connections" type="number" dir="ltr" min="8" max="32" required></label>
+      </div>
+      <div class="row">
+        <label><span data-i18n="minSizeLabel">Min capture size (MB)</span> <input id="minCaptureSizeMB" type="number" dir="ltr" min="0" max="10000" step="1"></label>
+      </div>
+      <label>
+        <span data-i18n="excludedDomainsLabel">Excluded domains</span>
+        <textarea id="excludedDomains" dir="ltr" rows="2" placeholder="docs.google.com, example.com"></textarea>
+      </label>
+      <button type="submit" class="btn-primary full" data-i18n="saveTestButton">Save &amp; Test Connection</button>
+    </form>
+  </details>
+
+  <p id="status" class="status-banner" role="status" aria-live="polite" hidden></p>
   <script type="module" src="popup.js"></script>
 </body>
 </html>
