@@ -82,6 +82,7 @@ const MESSAGES = {
     bestQuality: "Best",
     quickDownload: "Quick Download",
     prefetchedReady: "Ready instantly",
+    statusOpenVideoPage: "Could not detect this video link from the feed. Open the video post page and try again.",
   },
   ar: {
     appTitle: "VeloGet",
@@ -145,6 +146,7 @@ const MESSAGES = {
     bestQuality: "الأفضل",
     quickDownload: "تحميل سريع",
     prefetchedReady: "جاهز فورًا",
+    statusOpenVideoPage: "تعذّر استخراج رابط هذا الفيديو من الخلاصة. افتح صفحة الفيديو وحاول مجددًا.",
   },
   fr: {
     appTitle: "VeloGet",
@@ -208,6 +210,7 @@ const MESSAGES = {
     bestQuality: "Meilleure",
     quickDownload: "Téléchargement rapide",
     prefetchedReady: "Prêt instantanément",
+    statusOpenVideoPage: "Lien vidéo introuvable dans le fil. Ouvrez la page de la vidéo et réessayez.",
   },
   es: {
     appTitle: "VeloGet",
@@ -271,6 +274,7 @@ const MESSAGES = {
     bestQuality: "Mejor",
     quickDownload: "Descarga rápida",
     prefetchedReady: "Listo al instante",
+    statusOpenVideoPage: "No se pudo obtener el enlace desde el feed. Abre la publicación del vídeo e inténtalo de nuevo.",
   },
   de: {
     appTitle: "VeloGet",
@@ -334,6 +338,7 @@ const MESSAGES = {
     bestQuality: "Beste",
     quickDownload: "Schnelldownload",
     prefetchedReady: "Sofort bereit",
+    statusOpenVideoPage: "Videolink konnte im Feed nicht erkannt werden. Öffnen Sie die Videoseite und versuchen Sie es erneut.",
   },
   pt: {
     appTitle: "VeloGet",
@@ -397,6 +402,7 @@ const MESSAGES = {
     bestQuality: "Melhor",
     quickDownload: "Download rápido",
     prefetchedReady: "Pronto na hora",
+    statusOpenVideoPage: "Não foi possível obter o link no feed. Abra a página do vídeo e tente novamente.",
   },
   ru: {
     appTitle: "VeloGet",
@@ -460,6 +466,7 @@ const MESSAGES = {
     bestQuality: "Лучшее",
     quickDownload: "Быстрая загрузка",
     prefetchedReady: "Готово сразу",
+    statusOpenVideoPage: "Не удалось определить ссылку из ленты. Откройте страницу видео и попробуйте снова.",
   },
   zh: {
     appTitle: "VeloGet",
@@ -523,6 +530,7 @@ const MESSAGES = {
     bestQuality: "最佳",
     quickDownload: "快速下载",
     prefetchedReady: "已秒速就绪",
+    statusOpenVideoPage: "无法从信息流中获取此视频链接，请打开视频详情页后重试。",
   },
   ja: {
     appTitle: "VeloGet",
@@ -586,6 +594,7 @@ const MESSAGES = {
     bestQuality: "最高",
     quickDownload: "クイックDL",
     prefetchedReady: "すぐ利用可能",
+    statusOpenVideoPage: "フィードから動画リンクを取得できませんでした。動画ページを開いて再試行してください。",
   },
   ko: {
     appTitle: "VeloGet",
@@ -649,6 +658,7 @@ const MESSAGES = {
     bestQuality: "최고",
     quickDownload: "빠른 다운로드",
     prefetchedReady: "즉시 준비됨",
+    statusOpenVideoPage: "피드에서 동영상 링크를 찾지 못했습니다. 동영상 페이지를 열고 다시 시도하세요.",
   },
   tr: {
     appTitle: "VeloGet",
@@ -712,6 +722,7 @@ const MESSAGES = {
     bestQuality: "En iyi",
     quickDownload: "Hızlı İndir",
     prefetchedReady: "Anında hazır",
+    statusOpenVideoPage: "Akıştan video bağlantısı alınamadı. Video sayfasını açıp tekrar deneyin.",
   },
   hi: {
     appTitle: "VeloGet",
@@ -775,6 +786,7 @@ const MESSAGES = {
     bestQuality: "सर्वोत्तम",
     quickDownload: "त्वरित डाउनलोड",
     prefetchedReady: "तुरंत तैयार",
+    statusOpenVideoPage: "फ़ीड से इस वीडियो का लिंक नहीं मिला। वीडियो पेज खोलें और फिर प्रयास करें।",
   },
 };
 
@@ -811,6 +823,7 @@ export function getContentStrings(lang) {
     "bestQuality",
     "quickDownload",
     "prefetchedReady",
+    "statusOpenVideoPage",
   ];
   const result = {};
   for (const key of keys) {

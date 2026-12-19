@@ -49,6 +49,7 @@
       bestQuality: "Best",
       quickDownload: "Quick Download",
       prefetchedReady: "Ready instantly",
+      statusOpenVideoPage: "Could not detect this video link from the feed. Open the video post page and try again.",
     },
   };
 
@@ -548,6 +549,157 @@
     return null;
   }
 
+  function extractTikTokVideoId(el, card) {
+    const idAttrs = ["id", "data-item-id", "data-aweme-id", "data-video-id", "data-xgplayerid"];
+    const longId = /(\d{17,20})/;
+    const wrapperPattern = /xgwrapper-\d+-(\d{17,20})/;
+
+    const inspectNode = (node) => {
+      if (!node || typeof node.getAttribute !== "function") return null;
+      for (const attr of idAttrs) {
+        const val = node.getAttribute(attr);
+        if (!val) continue;
+        const wm = val.match(wrapperPattern);
+        if (wm) return wm[1];
+        if (attr !== "id" && /^\d{17,20}$/.test(val)) return val;
+        const lm = val.match(longId);
+        if (lm && (attr !== "id" || /xgwrapper|item|video|aweme/i.test(val))) return lm[1];
+      }
+      return null;
+    };
+
+    let node = el;
+    for (let i = 0; i < 14 && node && node !== document.body && node !== document.documentElement; i++) {
+      const found = inspectNode(node);
+      if (found) return found;
+      node = node.parentElement;
+    }
+
+    if (card) {
+      const wrappers = card.querySelectorAll('[id^="xgwrapper-"], [data-item-id], [data-aweme-id], [data-video-id]');
+      for (const wrapper of wrappers) {
+        const found = inspectNode(wrapper);
+        if (found) return found;
+      }
+    }
+
+    const sources = [el?.currentSrc, ...(el?.querySelectorAll?.("source") ? [...el.querySelectorAll("source")].map((s) => s.src) : [])];
+    for (const rawSrc of sources) {
+      if (!rawSrc) continue;
+      try {
+        const srcUrl = new URL(rawSrc, location.href);
+        for (const param of ["item_id", "aweme_id", "vid"]) {
+          const val = srcUrl.searchParams.get(param);
+          if (val && /^\d{17,20}$/.test(val)) return val;
+        }
+      } catch {
+        // Ignore unparseable media src.
+      }
+    }
+
+    return null;
+  }
+
+  function findCard(el, selector, maxLevels) {
+    if (el?.closest) {
+      const matched = el.closest(selector);
+      if (matched && matched !== document.body && matched !== document.documentElement) return matched;
+    }
+    let node = el;
+    for (let i = 0; i < maxLevels && node?.parentElement &&
+      node.parentElement !== document.body && node.parentElement !== document.documentElement; i++) {
+      const tag = node.parentElement.tagName;
+      if (tag === "MAIN") break;
+      node = node.parentElement;
+    }
+    return node && node !== document.body && node !== document.documentElement ? node : null;
+  }
+
+  function resolveFeedMediaUrl(el) {
+    const host = location.hostname.toLowerCase();
+    const path = location.pathname;
+
+    if (/(^|\.)tiktok\.com$/.test(host)) {
+      if (/^\/(@[^/]+\/(video|photo)\/\d+|t\/[A-Za-z0-9]+)/.test(path)) {
+        return location.href;
+      }
+      const card = findCard(
+        el,
+        'article, [data-e2e="recommend-list-item-container"], [data-scroll-index], [class*="DivItemContainer"], [class*="ItemContainer"], [class*="VideoCard"]',
+        14
+      );
+      if (card) {
+        const links = card.querySelectorAll('a[href*="/video/"]');
+        for (const link of links) {
+          try {
+            const resolved = new URL(link.getAttribute("href"), location.origin);
+            const match = resolved.pathname.match(/^(\/@[^/?#]+\/video\/\d+)/);
+            if (match) return `https://www.tiktok.com${match[1]}`;
+          } catch {
+            // Skip invalid links.
+          }
+        }
+      }
+      const videoId = extractTikTokVideoId(el, card);
+      if (videoId) {
+        let handle = "@_";
+        if (card) {
+          const authorLink = card.querySelector('a[href^="/@"]');
+          const hm = authorLink?.getAttribute("href")?.match(/^\/(@[^/?#]+)/);
+          if (hm) handle = hm[1];
+        }
+        return `https://www.tiktok.com/${handle}/video/${videoId}`;
+      }
+      if (path === "/" || /^\/(foryou|following|explore|friends)\/?$/i.test(path)) {
+        return null;
+      }
+      return undefined;
+    }
+
+    if (/(^|\.)instagram\.com$/.test(host)) {
+      if (/^\/(reel|reels|p)\//.test(path)) return location.href;
+      const card = findCard(el, "article", 10);
+      if (card) {
+        const link = card.querySelector('a[href*="/reel/"], a[href*="/reels/"], a[href*="/p/"]');
+        if (link) {
+          try { return new URL(link.getAttribute("href"), location.origin).href; } catch {}
+        }
+      }
+      return path === "/" ? null : undefined;
+    }
+
+    if (/(^|\.)(x|twitter)\.com$/.test(host)) {
+      if (/\/status\/\d+/.test(path)) return location.href;
+      const card = findCard(el, 'article[data-testid="tweet"], article', 12);
+      if (card) {
+        const links = card.querySelectorAll('a[href*="/status/"]');
+        for (const link of links) {
+          try {
+            const resolved = new URL(link.getAttribute("href"), location.origin);
+            if (/^\/[^/]+\/status\/\d+/.test(resolved.pathname)) return resolved.href;
+          } catch {}
+        }
+      }
+      return path === "/" || path === "/home" ? null : undefined;
+    }
+
+    if (/(^|\.)facebook\.com$/.test(host)) {
+      if (path === "/" || path === "/watch" || path === "/watch/") {
+        const card = findCard(el, '[role="article"]', 12);
+        if (card) {
+          const link = card.querySelector('a[href*="/reel/"], a[href*="/videos/"], a[href*="/watch/?v="]');
+          if (link) {
+            try { return new URL(link.getAttribute("href"), location.origin).href; } catch {}
+          }
+        }
+        return null;
+      }
+      return undefined;
+    }
+
+    return undefined;
+  }
+
   function mediaUrl(el) {
     if (youtube) return youtubeState()?.url ?? null;
     if (!el) return null;
@@ -556,9 +708,11 @@
         const src = new URL(el.currentSrc);
         if (["http:", "https:"].includes(src.protocol) && directMedia.test(src.pathname)) return src.href;
       } catch {
-        // Fallback to page URL.
+        // Fallback to feed / page URL.
       }
     }
+    const feedUrl = resolveFeedMediaUrl(el);
+    if (feedUrl !== undefined) return feedUrl;
     return ["http:", "https:"].includes(location.protocol) ? location.href : null;
   }
 
@@ -744,7 +898,7 @@
       placeYouTube();
       return;
     }
-    if (!anchor?.isConnected || !media?.isConnected || !mediaUrl(media)) {
+    if (!anchor?.isConnected || !media?.isConnected || !["http:", "https:"].includes(location.protocol)) {
       buttonHost.style.display = "none";
       hidePanel();
       return;
@@ -1046,7 +1200,24 @@
     if (!panel.hidden) return hidePanel();
     const ytState = youtubeState();
     const url = mediaUrl(media);
-    if (!url) return;
+    if (!url) {
+      if (!youtube && media) {
+        await syncLanguage();
+        if (!panelHost.isConnected) document.documentElement.append(panelHost);
+        ++inspection;
+        currentMedia = null;
+        currentPlaylist = null;
+        currentInspectionId = "";
+        subtitleEl.hidden = true;
+        tabs.hidden = formatRow.hidden = qualityList.hidden = enqueueBtn.hidden = true;
+        titleEl.textContent = ui.strings.btnDownloadQualities;
+        setStatus(ui.strings.statusOpenVideoPage, { kind: "error" });
+        panel.hidden = false;
+        button.setAttribute("aria-expanded", "true");
+        positionPanel();
+      }
+      return;
+    }
     await syncLanguage();
     if (!panelHost.isConnected) document.documentElement.append(panelHost);
 

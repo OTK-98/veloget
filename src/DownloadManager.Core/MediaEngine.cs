@@ -39,7 +39,22 @@ public sealed class MediaEngine(MediaTools tools)
                     return new Uri($"https://www.youtube.com/watch?v={id}");
             }
         }
+        else if (host is "tiktok.com" or "www.tiktok.com" or "m.tiktok.com")
+        {
+            var cleanPath = uri.AbsolutePath.TrimEnd('/');
+            if (IsTikTokVideoPath(cleanPath))
+                return new Uri($"https://www.tiktok.com{cleanPath}");
+        }
         return uri;
+    }
+
+    private static bool IsTikTokVideoPath(string path)
+    {
+        var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 3 &&
+               parts[0].StartsWith('@') && parts[0].Length >= 2 &&
+               parts[1].Equals("video", StringComparison.OrdinalIgnoreCase) &&
+               parts[2].Length >= 6 && parts[2].All(char.IsAsciiDigit);
     }
 
     private static bool IsValidYouTubeId(string? id) =>

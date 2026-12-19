@@ -21,11 +21,13 @@
 ## Features
 
 - **Parallel Multi-Stream Engine (`8–32` connections):** Probes HTTP/HTTPS range support, splits large files into parallel segments with `If-Match` / `ETag` integrity verification, streams parts directly to disk, and supports reliable **pause/resume across restarts**.
-- **Media, 4K Video & Playlists (`yt-dlp` + `FFmpeg`):** Inspects available formats and resolutions (up to 4K), downloads and muxes **MP4 / MKV**, extracts **MP3 / M4A** audio, and handles **YouTube playlists & batch URLs** with a preferred quality preset.
-- **Chrome Extension (Manifest V3):**
-  - Captures browser downloads automatically (falls back cleanly to Chrome on failure or HTML responses).
-  - Embeds a sleek **circular download icon button** directly inside **YouTube's action bar** next to Like / Share / Save (adapts to dark & light mode, works with SPA navigation).
-  - Floats cleanly over `<video>` and `<audio>` players on other sites.
+- **Media, 4K Video & Playlists (`yt-dlp` + `FFmpeg`):** Inspects available formats and resolutions (up to 4K), downloads and muxes **MP4 / MKV**, extracts **MP3 / M4A** audio, and handles **YouTube playlists & batch URLs** with a preferred quality preset. Includes persistent `yt-dlp` caching, a 10-minute in-memory inspection cache with in-flight deduplication, 4 concurrent fragments for faster HLS/DASH transfers, and accurate vertical resolution labels (e.g., `1080p FHD` / `720p HD` for Reels & Shorts via `min(width, height)`).
+- **Chrome Extension (Manifest V3 — `v0.3.1`):**
+  - **Fluent Dark Popup:** Live connection status pill (`Connected` / `Offline` / `Setup needed`), active/recent downloads list with progress bars and inline Pause/Resume buttons, collapsible **Connection & Capture Settings**, show/hide token toggle, and a live toolbar status badge (`!`, `II`, or active job count).
+  - **Smart Auto-Capture & Context Menu:** Captures browser downloads automatically (falling back cleanly to Chrome on failure or HTML responses) with **minimum file size (MB)**, **excluded domains**, and a **10-minute pause** toggle — plus a right-click **Download with VeloGet** context menu for links, videos, and audio.
+  - **YouTube Watch, Shorts & Playlists:** Embeds a circular download button inside **YouTube's action bar** next to Like / Share / Save (adapts to dark & light mode, works with SPA navigation), plus Shorts action-bar and Playlist header support.
+  - **Social Feed Video Detection:** Automatically resolves permalinks and video IDs directly from **TikTok** (`For You` / `Following` / `Explore`), **Instagram**, **X / Twitter**, and **Facebook** feeds — and shows a clear localized hint if a feed post URL cannot be detected.
+  - **Fast Quality Picker:** Dark tabbed Shadow DOM panel (**Video / Audio** + **MP4 / MKV** pills) with `4K / 2K / FHD / HD / SD` badges, remembered preferred quality, animated loading state, instant background **prefetch** (`⚡ Ready instantly`), live language sync across open tabs, and a **Hide on this page** control for non-YouTube players. See [PRIVACY.md](PRIVACY.md) for local-only data handling details.
 - **Unified Fluent Dark Desktop UI (`WindowChrome`):**
   - Custom frameless dark title bar with Windows 11 rounded corners, app icon badge, language switcher, and live service status.
   - Compact vector icon row actions (`▶` Start / Resume, `⏸` Pause, `↻` Retry, `✕` Cancel, `📁` Open Folder) with localized tooltips.
@@ -58,6 +60,7 @@ flowchart LR
 ```text
 .
 ├── DownloadManager.slnx                # .NET 10 solution
+├── PRIVACY.md                          # Local-only browser extension privacy policy
 ├── assets/                             # Brand logo & icon assets
 │   ├── veloget-logo.svg                # Full vector app icon (squircle + mark)
 │   ├── veloget-mark.svg                # Standalone transparent vector mark
@@ -68,12 +71,12 @@ flowchart LR
 │   │   ├── DownloadEngine.cs           # Range probing, parallel part downloads, safe assembly & naming
 │   │   ├── DownloadQueue.cs            # Persistence, concurrency (2 active jobs), pause/resume/cancel/batch
 │   │   ├── DirectTransfer.cs           # Live byte/speed tracking and token-bucket throttling
-│   │   ├── MediaEngine.cs              # Format inspection, playlist inspection, yt-dlp & FFmpeg execution
-│   │   ├── MediaTools.cs               # Auto-discovery & SHA-256-verified tool installation
+│   │   ├── MediaEngine.cs              # URL normalization, caching, format/playlist inspection & yt-dlp/FFmpeg execution
+│   │   ├── MediaTools.cs               # Auto-discovery, yt-dlp cache dir & SHA-256-verified tool installation
 │   │   └── DownloadJob.cs              # Immutable job/progress models & typed exceptions
 │   ├── DownloadManager.Bridge/         # Local Kestrel REST server (127.0.0.1:47831)
 │   │   ├── Program.cs                  # Authenticated /v1/* HTTP API endpoints
-│   │   └── MediaInspections.cs         # Background media inspection tracker
+│   │   └── MediaInspections.cs         # URL-normalized inspection cache, deduplication & prefetch tracker
 │   └── DownloadManager.Desktop/        # Fluent Dark WPF desktop client
 │       ├── MainWindow.xaml(.cs)        # Custom WindowChrome, DataGrid, context menu, tray, search, speed pill
 │       ├── DownloadDialog.xaml(.cs)    # Add URL, media format picker, folder & scheduling dialog
@@ -87,13 +90,13 @@ flowchart LR
 │       ├── BridgeStartup.cs            # Detects or spawns Bridge silently in background
 │       └── Assets/app.ico              # Multi-resolution vector-generated icon
 ├── extension/                          # Google Chrome Manifest V3 extension
-│   ├── manifest.json                   # Permissions & content script config (v0.2.3)
+│   ├── manifest.json                   # Permissions & content script config (v0.3.1)
 │   ├── icons/                          # Extension icons (16, 48, 128 PNG)
-│   ├── background.js                   # Auto-capture handoff & message relay
-│   ├── bridge.js                       # Authenticated local bridge client
-│   ├── content.js                      # YouTube action-bar icon & floating player button
+│   ├── background.js                   # Context menu, smart auto-capture, badge/alarms & message relay
+│   ├── bridge.js                       # Authenticated local bridge client, timeouts & domain exclusion filter
+│   ├── content.js                      # YouTube Watch/Shorts/Playlists, social feed URL resolver & dark quality picker
 │   ├── i18n.js                         # 12-language extension translations
-│   └── popup.{html,css,js}             # Pairing settings, language switcher & manual URL sender
+│   └── popup.{html,css,js}             # Fluent Dark popup, recent downloads, pause toggle & collapsible settings
 └── tests/
     └── integration.py                  # End-to-end integration tests with local HTTP/media origin
 ```
@@ -158,12 +161,12 @@ Launch `dist\DownloadManager\DownloadManager.Desktop.exe` directly — no termin
    *(Or read it manually in PowerShell: `Get-Content (Join-Path $env:LOCALAPPDATA 'DownloadManager\bridge.token')`)*
 2. Download and extract **`veloget-extension.zip`** from the [Latest Release](https://github.com/OTK-98/veloget/releases/latest) (or use the `extension/` folder if you cloned the repo).
 3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted extension folder.
-4. Click the **VeloGet / Download Manager** extension icon:
-   - Paste the 64-character bridge token.
+4. Click the **VeloGet** extension icon (settings expand automatically until connected):
+   - Expand **Connection & Capture Settings** if collapsed, then paste the 64-character bridge token (use **Show/Hide** to double-check).
    - Keep port `47831` and connections `16` (adjustable from `8` to `32`).
-   - Choose your preferred language and optionally enable **Automatically capture Chrome downloads**.
-   - Click **Save & Test Connection**.
-5. Open any YouTube video — the circular download icon appears inside the action bar right next to **Like / Share / Save**.
+   - Optionally configure **minimum capture size (MB)**, **excluded domains**, **Automatically capture Chrome downloads** (with a quick **Pause 10m** toggle), and **Pre-load video qualities for faster opening**.
+   - Choose your preferred language and click **Save & Test Connection**.
+5. Browse supported media pages — the button appears in **YouTube** Watch / Shorts / Playlists headers and over players on **TikTok** (`For You` / `Following` / `Explore`), **Instagram**, **X / Twitter**, **Facebook**, and other sites. You can also right-click any link, video, or audio element and choose **Download with VeloGet**.
 
 ---
 
@@ -199,7 +202,7 @@ All endpoints listen exclusively on `http://127.0.0.1:<port>/v1` and require `Au
 | `POST /v1/downloads/resume-all` | Resume all paused/failed jobs |
 | `POST /v1/downloads/clear-finished` | Clear completed and canceled jobs |
 | `POST /v1/settings/bandwidth` | Set global speed limit in `KiB/s` (`0` = unlimited) |
-| `POST /v1/media/inspect` | Start async `yt-dlp` format inspection |
+| `POST /v1/media/inspect` | Start async `yt-dlp` format inspection (supports `{ "prefetch": true }`; returns cached `status: "ready"` immediately on hit) |
 | `GET /v1/media/inspect/{id}` | Poll inspection status and available options |
 | `POST /v1/media/downloads` | Queue a selected media format |
 | `POST /v1/media/playlist` | Inspect a YouTube playlist URL (`--flat-playlist`) |
@@ -250,6 +253,7 @@ Contributions are warmly welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md)
 - Found a bug? [Open a bug report](https://github.com/OTK-98/veloget/issues/new?template=bug_report.md).
 - Have an idea? [Request a feature](https://github.com/OTK-98/veloget/issues/new?template=feature_request.md).
 - Found a security issue? See [SECURITY.md](SECURITY.md).
+- Curious about extension data handling? See [PRIVACY.md](PRIVACY.md).
 
 ---
 
