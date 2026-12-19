@@ -4,13 +4,13 @@
 
 # VeloGet
 
-**A fast, modern, dark-themed multi-stream download manager for Windows — built with .NET 10 WPF, ASP.NET Core, yt-dlp/FFmpeg, and a Chrome MV3 extension.**
+**A fast, modern, dark-themed multi-stream download manager for Windows & Android — built with .NET 10 WPF, ASP.NET Core, Kotlin/Jetpack Compose, yt-dlp/FFmpeg, and a Chrome MV3 extension.**
 
 [![CI](https://github.com/OTK-98/veloget/actions/workflows/ci.yml/badge.svg)](https://github.com/OTK-98/veloget/actions/workflows/ci.yml)
 [![Latest Release](https://img.shields.io/github/v/release/OTK-98/veloget?color=1D4A3F)](https://github.com/OTK-98/veloget/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-96E3C6.svg)](LICENSE)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](https://dotnet.microsoft.com/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6.svg)](#prerequisites)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Android%207%2B-0078D6.svg)](#prerequisites)
 [![Languages](https://img.shields.io/badge/Languages-12%20(incl.%20RTL)-1D4A3F.svg)](#localization)
 [![Extension](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4.svg)](#chrome-extension-setup)
 
@@ -28,6 +28,12 @@
   - **YouTube Watch, Shorts & Playlists:** Embeds a circular download button inside **YouTube's action bar** next to Like / Share / Save (adapts to dark & light mode, works with SPA navigation), plus Shorts action-bar and Playlist header support.
   - **Social Feed Video Detection:** Automatically resolves permalinks and video IDs directly from **TikTok** (`For You` / `Following` / `Explore`), **Instagram**, **X / Twitter**, and **Facebook** feeds — and shows a clear localized hint if a feed post URL cannot be detected.
   - **Fast Quality Picker:** Dark tabbed Shadow DOM panel (**Video / Audio** + **MP4 / MKV** pills) with `4K / 2K / FHD / HD / SD` badges, remembered preferred quality, animated loading state, instant background **prefetch** (`⚡ Ready instantly`), live language sync across open tabs, and a **Hide on this page** control for non-YouTube players. See [PRIVACY.md](PRIVACY.md) for local-only data handling details.
+- **VeloGet for Android (`android/` v1.2.0 — Kotlin + Jetpack Compose):**
+  - Powered locally by **`youtubedl-android`** (bundled `yt-dlp` + `FFmpeg`, no server needed) with automatic daily `yt-dlp` updates and a manual update button.
+  - **4-tab Fluent Dark UI:** **Home** (clipboard auto-detect & quick inspect), **Downloads** (video thumbnails, live speed/size/ETA progress, filters & 3-dot action sheet), **Batch & Playlists** (multiple URLs or YouTube playlists), and **Settings** (speed limit, parallel fragments, language, cache & updates).
+  - **1-tap Share-to-VeloGet:** Inside **Instagram**, **TikTok**, or **YouTube**, tap **Share → VeloGet** to open a transparent dark bottom sheet right over the app with instant **Quick Download (Best MP4)**, **MP3**, or tabbed quality selection (`4K / 2K / FHD / HD / SD`).
+  - **Built-in GitHub Releases Updater:** Checks `releases/latest` automatically and lets you download and install newer signed APKs in-app with one tap.
+  - Background **Foreground Service** with live progress & ETA notifications, automatic saving to **Gallery / Movies / Music (`VeloGet/`)** via `MediaStore`, and the same **12 languages + RTL**.
 - **Unified Fluent Dark Desktop UI (`WindowChrome`):**
   - Custom frameless dark title bar with Windows 11 rounded corners, app icon badge, language switcher, and live service status.
   - Compact vector icon row actions (`▶` Start / Resume, `⏸` Pause, `↻` Retry, `✕` Cancel, `📁` Open Folder) with localized tooltips.
@@ -97,6 +103,17 @@ flowchart LR
 │   ├── content.js                      # YouTube Watch/Shorts/Playlists, social feed URL resolver & dark quality picker
 │   ├── i18n.js                         # 12-language extension translations
 │   └── popup.{html,css,js}             # Fluent Dark popup, recent downloads, pause toggle & collapsible settings
+├── android/                            # Native Android app (Kotlin + Jetpack Compose + youtubedl-android)
+│   └── app/src/main/java/com/veloget/android/
+│       ├── MainActivity.kt             # 4-tab Fluent Dark navigation shell, action sheet & dialogs
+│       ├── ShareActivity.kt            # Transparent Share-Sheet bottom-sheet overlay (Instagram/TikTok/YouTube)
+│       ├── VeloGetApp.kt               # Async yt-dlp/FFmpeg init, daily updater & notification channels
+│       ├── core/                       # AppUpdater, UrlExtractor, MediaInspector, GallerySaver, DownloadRepository/Service
+│       ├── i18n/AppStrings.kt          # 12-language localization + RTL
+│       └── ui/
+│           ├── screens/                # HomeScreen, DownloadsScreen, BatchScreen, SettingsScreen
+│           ├── components/             # QualitySheet, TaskCard
+│           └── theme/                  # VeloGetTheme
 └── tests/
     └── integration.py                  # End-to-end integration tests with local HTTP/media origin
 ```
@@ -123,7 +140,8 @@ No developer tools or .NET installation required:
 2. Download:
    - **`veloget-windows-x64.zip`** — self-contained Windows 10/11 (x64) desktop app + background bridge.
    - **`veloget-extension.zip`** — Chrome / Edge / Brave extension package.
-   - **`SHA256SUMS.txt`** — SHA-256 checksums to verify the archives.
+   - **`veloget-android.apk`** — Android 7.0+ (arm64-v8a / armeabi-v7a / x86_64) APK with bundled `yt-dlp` & `FFmpeg`.
+   - **`SHA256SUMS.txt`** — SHA-256 checksums to verify the archives and APK.
 3. Extract `veloget-windows-x64.zip` and double-click **`DownloadManager.Desktop.exe`**.
 
 > **Windows SmartScreen note:** Because releases are currently unsigned, Windows may display *"Windows protected your PC"* on first launch. Click **More info → Run anyway**.
@@ -210,6 +228,20 @@ All endpoints listen exclusively on `http://127.0.0.1:<port>/v1` and require `Au
 
 ---
 
+## Android App (`android/`)
+
+Install **`veloget-android.apk`** from the [Latest Release](https://github.com/OTK-98/veloget/releases/latest) (allow "Install unknown apps" when prompted), or build from source:
+
+```powershell
+cd android
+.\gradlew.bat testDebugUnitTest assembleDebug
+.\gradlew.bat assembleRelease
+```
+
+Once installed, open **Instagram**, **TikTok**, or **YouTube**, tap **Share → VeloGet**, and choose **Quick Download (Best MP4)**, **MP3**, or pick a specific resolution. Videos are saved directly to `Movies/VeloGet` (audio to `Music/VeloGet`) via `MediaStore`. Future releases are detected automatically in-app from GitHub Releases and can be downloaded and installed with one tap from **Settings** (or the Home update banner).
+
+---
+
 ## Testing
 
 ```powershell
@@ -238,9 +270,10 @@ node --check extension/i18n.js
 
 ## Localization
 
-Translations live in two files:
+Translations live in three files:
 - Desktop app: [`src/DownloadManager.Desktop/Localization.cs`](src/DownloadManager.Desktop/Localization.cs)
 - Chrome extension: [`extension/i18n.js`](extension/i18n.js)
+- Android app: [`android/app/src/main/java/com/veloget/android/i18n/AppStrings.kt`](android/app/src/main/java/com/veloget/android/i18n/AppStrings.kt)
 
 Supported languages: `en`, `ar` (RTL), `fr`, `es`, `de`, `pt`, `ru`, `zh`, `ja`, `ko`, `tr`, `hi`.
 

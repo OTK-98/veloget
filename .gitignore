@@ -7,3 +7,9 @@ __pycache__/
 *.suo
 .DS_Store
 Thumbs.db
+android/local.properties
+android/.gradle/
+android/**/build/
+android/.idea/
+*.keystore
+*.jks

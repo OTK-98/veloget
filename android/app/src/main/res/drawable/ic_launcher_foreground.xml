@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:scaleX="0.62"
+        android:scaleY="0.62">
+        <path
+            android:fillColor="#6FE8BE"
+            android:pathData="M91,139 L176,139 L162,172 L134,172 Z" />
+        <path
+            android:fillColor="#28C3A4"
+            android:pathData="M91,139 L134,172 L195,307 Z" />
+        <path
+            android:fillColor="#22B892"
+            android:pathData="M134,172 L162,172 L204,248 L195,307 Z" />
+        <path
+            android:fillColor="#6CE8C0"
+            android:pathData="M176,139 L224,218 L204,248 L162,172 Z" />
+        <path
+            android:fillColor="#6FE8BE"
+            android:pathData="M336,139 L421,139 L378,172 L350,172 Z" />
+        <path
+            android:fillColor="#22B892"
+            android:pathData="M421,139 L378,172 L256,374 L256,421 Z" />
+        <path
+            android:fillColor="#28C3A4"
+            android:pathData="M336,139 L350,172 L246,342 L214,344 Z" />
+        <path
+            android:fillColor="#0C6F5C"
+            android:pathData="M350,172 L378,172 L256,374 L246,342 Z" />
+        <path
+            android:fillColor="#22B892"
+            android:pathData="M214,344 L246,342 L256,374 L256,421 Z" />
+        <path
+            android:fillColor="#0B1220"
+            android:strokeColor="#0B1220"
+            android:strokeWidth="20"
+            android:strokeLineJoin="miter"
+            android:pathData="M340,86 L270,224 L303,224 L153,396 L234,260 L183,260 Z" />
+        <path
+            android:fillColor="#D2FFF0"
+            android:pathData="M340,86 L270,224 L303,224 L153,396 L234,260 L183,260 Z" />
+        <path
+            android:fillColor="#34D399"
+            android:pathData="M303,224 L153,396 L248,242 Z" />
+    </group>
+</vector>
