@@ -273,7 +273,10 @@ internal static class L10n
             ["CancelDeletePartsCheck"] = "Delete partial files from disk",
             ["CancelConfirmAction"] = "Cancel Download",
             ["CancelKeepAction"] = "Keep Downloading",
-            ["DeleteConfirmAction"] = "Delete File"
+            ["DeleteConfirmAction"] = "Delete File",
+            ["TokenButton"] = "Extension Token",
+            ["TokenButtonTooltip"] = "Copy the security token to pair the Chrome extension",
+            ["TokenCopied"] = "Chrome extension token copied to clipboard."
         },
         ["ar"] = new()
         {
@@ -459,7 +462,10 @@ internal static class L10n
             ["CancelDeletePartsCheck"] = "حذف الملفات الجزئية من القرص",
             ["CancelConfirmAction"] = "إلغاء التحميل",
             ["CancelKeepAction"] = "متابعة التحميل",
-            ["DeleteConfirmAction"] = "حذف الملف"
+            ["DeleteConfirmAction"] = "حذف الملف",
+            ["TokenButton"] = "رمز الإضافة",
+            ["TokenButtonTooltip"] = "نسخ رمز الأمان لربط إضافة Chrome",
+            ["TokenCopied"] = "تم نسخ رمز ربط إضافة Chrome إلى الحافظة."
         },
         ["fr"] = new()
         {
@@ -645,7 +651,10 @@ internal static class L10n
             ["CancelDeletePartsCheck"] = "Supprimer les fichiers partiels du disque",
             ["CancelConfirmAction"] = "Annuler le téléchargement",
             ["CancelKeepAction"] = "Continuer",
-            ["DeleteConfirmAction"] = "Supprimer le fichier"
+            ["DeleteConfirmAction"] = "Supprimer le fichier",
+            ["TokenButton"] = "Jeton Chrome",
+            ["TokenButtonTooltip"] = "Copier le jeton pour associer l'extension Chrome",
+            ["TokenCopied"] = "Jeton de l'extension Chrome copié."
         },
         ["es"] = new()
         {
@@ -831,7 +840,10 @@ internal static class L10n
             ["CancelDeletePartsCheck"] = "Eliminar archivos parciales del disco",
             ["CancelConfirmAction"] = "Cancelar descarga",
             ["CancelKeepAction"] = "Seguir descargando",
-            ["DeleteConfirmAction"] = "Eliminar archivo"
+            ["DeleteConfirmAction"] = "Eliminar archivo",
+            ["TokenButton"] = "Token Chrome",
+            ["TokenButtonTooltip"] = "Copiar el token para vincular la extensión de Chrome",
+            ["TokenCopied"] = "Token de la extensión de Chrome copiado."
         },
         ["de"] = new()
         {
@@ -1017,7 +1029,10 @@ internal static class L10n
             ["CancelDeletePartsCheck"] = "Teildateien vom Datenträger löschen",
             ["CancelConfirmAction"] = "Download abbrechen",
             ["CancelKeepAction"] = "Weiter laden",
-            ["DeleteConfirmAction"] = "Datei löschen"
+            ["DeleteConfirmAction"] = "Datei löschen",
+            ["TokenButton"] = "Chrome-Token",
+            ["TokenButtonTooltip"] = "Token zum Koppeln der Chrome-Erweiterung kopieren",
+            ["TokenCopied"] = "Token der Chrome-Erweiterung kopiert."
         },
         ["pt"] = new()
         {
@@ -1203,7 +1218,10 @@ internal static class L10n
             ["CancelDeletePartsCheck"] = "Excluir arquivos parciais do disco",
             ["CancelConfirmAction"] = "Cancelar download",
             ["CancelKeepAction"] = "Continuar baixando",
-            ["DeleteConfirmAction"] = "Excluir arquivo"
+            ["DeleteConfirmAction"] = "Excluir arquivo",
+            ["TokenButton"] = "Token Chrome",
+            ["TokenButtonTooltip"] = "Copiar token para vincular a extensão do Chrome",
+            ["TokenCopied"] = "Token da extensão do Chrome copiado."
         },
         ["ru"] = new()
         {
@@ -1389,7 +1407,10 @@ internal static class L10n
             ["CancelDeletePartsCheck"] = "Удалить временные части с диска",
             ["CancelConfirmAction"] = "Отменить загрузку",
             ["CancelKeepAction"] = "Продолжить",
-            ["DeleteConfirmAction"] = "Удалить файл"
+            ["DeleteConfirmAction"] = "Удалить файл",
+            ["TokenButton"] = "Токен Chrome",
+            ["TokenButtonTooltip"] = "Скопировать токен для подключения расширения Chrome",
+            ["TokenCopied"] = "Токен расширения Chrome скопирован."
         },
         ["zh"] = new()
         {
@@ -1575,7 +1596,10 @@ internal static class L10n
             ["CancelDeletePartsCheck"] = "从磁盘删除临时分片文件",
             ["CancelConfirmAction"] = "取消下载",
             ["CancelKeepAction"] = "继续下载",
-            ["DeleteConfirmAction"] = "删除文件"
+            ["DeleteConfirmAction"] = "删除文件",
+            ["TokenButton"] = "扩展令牌",
+            ["TokenButtonTooltip"] = "复制用于配对 Chrome 扩展的安全令牌",
+            ["TokenCopied"] = "Chrome 扩展令牌已复制到剪贴板。"
         },
         ["ja"] = new()
         {
@@ -1761,7 +1785,10 @@ internal static class L10n
             ["CancelDeletePartsCheck"] = "ディスクから一時ファイルを削除する",
             ["CancelConfirmAction"] = "ダウンロードをキャンセル",
             ["CancelKeepAction"] = "続行する",
-            ["DeleteConfirmAction"] = "ファイルを削除"
+            ["DeleteConfirmAction"] = "ファイルを削除",
+            ["TokenButton"] = "拡張トークン",
+            ["TokenButtonTooltip"] = "Chrome 拡張機能を連携するトークンをコピー",
+            ["TokenCopied"] = "Chrome 拡張機能のトークンをコピーしました。"
         },
         ["ko"] = new()
         {
@@ -1947,7 +1974,10 @@ internal static class L10n
             ["CancelDeletePartsCheck"] = "디스크에서 임시 파일 삭제",
             ["CancelConfirmAction"] = "다운로드 취소",
             ["CancelKeepAction"] = "계속 다운로드",
-            ["DeleteConfirmAction"] = "파일 삭제"
+            ["DeleteConfirmAction"] = "파일 삭제",
+            ["TokenButton"] = "확장 토큰",
+            ["TokenButtonTooltip"] = "Chrome 확장 프로그램 연결용 토큰 복사",
+            ["TokenCopied"] = "Chrome 확장 프로그램 토큰이 복사되었습니다."
         },
         ["tr"] = new()
         {
@@ -2133,7 +2163,10 @@ internal static class L10n
             ["CancelDeletePartsCheck"] = "Kısmi dosyaları diskten sil",
             ["CancelConfirmAction"] = "İndirmeyi İptal Et",
             ["CancelKeepAction"] = "İndirmeye Devam Et",
-            ["DeleteConfirmAction"] = "Dosyayı Sil"
+            ["DeleteConfirmAction"] = "Dosyayı Sil",
+            ["TokenButton"] = "Eklenti Anahtarı",
+            ["TokenButtonTooltip"] = "Chrome eklentisini eşleştirmek için anahtarı kopyala",
+            ["TokenCopied"] = "Chrome eklenti anahtarı panoya kopyalandı."
         },
         ["hi"] = new()
         {
@@ -2319,7 +2352,10 @@ internal static class L10n
             ["CancelDeletePartsCheck"] = "डिस्क से आंशिक फ़ाइलें हटाएँ",
             ["CancelConfirmAction"] = "डाउनलोड रद्द करें",
             ["CancelKeepAction"] = "जारी रखें",
-            ["DeleteConfirmAction"] = "फ़ाइल हटाएँ"
+            ["DeleteConfirmAction"] = "फ़ाइल हटाएँ",
+            ["TokenButton"] = "एक्सटेंशन टोकन",
+            ["TokenButtonTooltip"] = "Chrome एक्सटेंशन जोड़ने के लिए टोकन कॉपी करें",
+            ["TokenCopied"] = "Chrome एक्सटेंशन टोकन कॉपी किया गया।"
         }
     };
 }

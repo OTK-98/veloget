@@ -283,10 +283,20 @@
             <DockPanel Grid.Row="2" Margin="4,12,4,0">
                 <TextBlock x:Name="Count" DockPanel.Dock="Left" Foreground="{StaticResource Muted}" Margin="0,0,12,0" VerticalAlignment="Center"/>
                 <Button x:Name="SpeedLimitPill" DockPanel.Dock="Right" Style="{StaticResource SpeedPillButton}"
-                        Content="Speed: Unlimited ▾" Click="OpenSpeedLimitMenu" Margin="10,0,0,0">
+                        Content="Speed: Unlimited ▾" Click="OpenSpeedLimitMenu" Margin="8,0,0,0">
                     <Button.ContextMenu>
                         <ContextMenu x:Name="SpeedLimitMenu"/>
                     </Button.ContextMenu>
+                </Button>
+                <Button x:Name="CopyTokenButton" DockPanel.Dock="Right" Style="{StaticResource SpeedPillButton}"
+                        Click="CopyExtensionToken" Margin="8,0,0,0" ToolTip="Copy the security token to pair the Chrome extension">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path Data="M 7.5,10 A 3.5,3.5 0 1 1 7.5,9.99 M 10.2,10 H 19 M 16.5,10 V 13 M 19,10 V 12.2"
+                              Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" SnapsToDevicePixels="True"/>
+                        <TextBlock x:Name="CopyTokenLabel" Text="Extension Token"/>
+                    </StackPanel>
                 </Button>
                 <StackPanel x:Name="ShutdownPanel" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed" Margin="10,0,0,0">
                     <TextBlock x:Name="ShutdownStatus" VerticalAlignment="Center" Foreground="{StaticResource Accent}" Margin="0,0,8,0"/>

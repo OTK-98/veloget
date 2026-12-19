@@ -305,6 +305,9 @@ public partial class MainWindow : Window
         if (trayResumeAllItem is not null) trayResumeAllItem.Text = L10n.T("TrayResumeAll");
         if (trayExitItem is not null) trayExitItem.Text = L10n.T("TrayExit");
 
+        CopyTokenLabel.Text = L10n.T("TokenButton");
+        CopyTokenButton.ToolTip = L10n.T("TokenButtonTooltip");
+        AutomationProperties.SetName(CopyTokenButton, L10n.T("TokenButtonTooltip"));
         UpdateSpeedLimitPill();
 
         foreach (var row in rows)
@@ -351,6 +354,22 @@ public partial class MainWindow : Window
             SpeedLimitPill.Style = (Style)FindResource("SpeedPillActiveButton");
             SpeedLimitPill.Content = $"{L10n.Format("SpeedLimitPill", FormatSpeedLabel(currentBandwidthKiB))} ▾";
         }
+    }
+
+    private void CopyExtensionToken(object sender, RoutedEventArgs args)
+    {
+        try
+        {
+            var token = bridge.ReadToken();
+            if (string.IsNullOrEmpty(token))
+            {
+                Status.Text = L10n.T("BridgeTokenMissing");
+                return;
+            }
+            Clipboard.SetText(token);
+            Status.Text = L10n.T("TokenCopied");
+        }
+        catch (Exception ex) { Status.Text = ex.Message; }
     }
 
     private void OpenSpeedLimitMenu(object sender, RoutedEventArgs args)

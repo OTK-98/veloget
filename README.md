@@ -5,6 +5,7 @@
 **A fast, modern, dark-themed multi-stream download manager for Windows — built with .NET 10 WPF, ASP.NET Core, yt-dlp/FFmpeg, and a Chrome MV3 extension.**
 
 [![CI](https://github.com/OTK-98/veloget/actions/workflows/ci.yml/badge.svg)](https://github.com/OTK-98/veloget/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/OTK-98/veloget?color=1D4A3F)](https://github.com/OTK-98/veloget/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-96E3C6.svg)](LICENSE)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](https://dotnet.microsoft.com/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6.svg)](#prerequisites)
@@ -103,7 +104,24 @@ flowchart LR
 
 ---
 
-## Getting Started
+## Download (Ready-to-Use)
+
+No developer tools or .NET installation required:
+
+1. Go to the **[Latest Release](https://github.com/OTK-98/veloget/releases/latest)**.
+2. Download:
+   - **`veloget-windows-x64.zip`** — self-contained Windows 10/11 (x64) desktop app + background bridge.
+   - **`veloget-extension.zip`** — Chrome / Edge / Brave extension package.
+   - **`SHA256SUMS.txt`** — SHA-256 checksums to verify the archives.
+3. Extract `veloget-windows-x64.zip` and double-click **`DownloadManager.Desktop.exe`**.
+
+> **Windows SmartScreen note:** Because releases are currently unsigned, Windows may display *"Windows protected your PC"* on first launch. Click **More info → Run anyway**.
+
+> **YouTube tip:** `yt-dlp`, `ffmpeg`, and `ffprobe` are downloaded automatically (SHA-256 verified). For best YouTube compatibility, install **[Node.js 22+](https://nodejs.org/)**.
+
+---
+
+## Getting Started (Build from Source)
 
 ### Run from source
 
@@ -128,17 +146,16 @@ Launch `dist\DownloadManager\DownloadManager.Desktop.exe` directly — no termin
 
 ## Chrome Extension Setup
 
-1. Read your local bridge security token in PowerShell:
-   ```powershell
-   Get-Content (Join-Path $env:LOCALAPPDATA 'DownloadManager\bridge.token')
-   ```
-2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the `extension/` folder.
-3. Click the **VeloGet / Download Manager** extension icon:
+1. Click the **Extension Token** pill button in the bottom bar of VeloGet to copy your local security token to the clipboard.
+   *(Or read it manually in PowerShell: `Get-Content (Join-Path $env:LOCALAPPDATA 'DownloadManager\bridge.token')`)*
+2. Download and extract **`veloget-extension.zip`** from the [Latest Release](https://github.com/OTK-98/veloget/releases/latest) (or use the `extension/` folder if you cloned the repo).
+3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted extension folder.
+4. Click the **VeloGet / Download Manager** extension icon:
    - Paste the 64-character bridge token.
    - Keep port `47831` and connections `16` (adjustable from `8` to `32`).
    - Choose your preferred language and optionally enable **Automatically capture Chrome downloads**.
    - Click **Save & Test Connection**.
-4. Open any YouTube video — the circular download icon appears inside the action bar right next to **Like / Share / Save**.
+5. Open any YouTube video — the circular download icon appears inside the action bar right next to **Like / Share / Save**.
 
 ---
 

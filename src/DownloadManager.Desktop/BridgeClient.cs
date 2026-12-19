@@ -17,6 +17,9 @@ internal sealed class BridgeClient : IDisposable
     private readonly string tokenPath = Path.Combine(Environment.GetEnvironmentVariable("DM_DATA_DIR") ??
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DownloadManager"), "bridge.token");
 
+    public string? ReadToken() =>
+        File.Exists(tokenPath) ? File.ReadAllText(tokenPath).Trim() : null;
+
     public Task<Snapshot> SnapshotAsync() => SendAsync<Snapshot>("desktop/snapshot");
     public async Task<bool> IsReadyAsync(CancellationToken token)
     {
