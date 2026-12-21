@@ -23,8 +23,16 @@ public partial class App : Application
         }
 
         BrowserIntegration.EnsureNativeMessagingRegistered();
-        var mainWindow = new MainWindow();
+        var startMinimized = e.Args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase));
+        var mainWindow = new MainWindow(startMinimized);
         MainWindow = mainWindow;
-        mainWindow.Show();
+        if (startMinimized)
+        {
+            mainWindow.StartSilentlyInTray();
+        }
+        else
+        {
+            mainWindow.Show();
+        }
     }
 }

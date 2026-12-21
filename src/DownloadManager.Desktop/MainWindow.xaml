@@ -36,6 +36,9 @@
                                Foreground="#EFF5FF" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="UpdatePill" Style="{StaticResource SpeedPillActiveButton}" Visibility="Collapsed"
+                            Click="UpdatePillClick" Margin="0,0,8,0" Height="26" Padding="10,2" FontSize="12"
+                            WindowChrome.IsHitTestVisibleInChrome="True"/>
                     <ComboBox x:Name="LanguageSelector" Width="126" Height="28" FontSize="12.5" Padding="8,2"
                               DisplayMemberPath="DisplayName" SelectedValuePath="Code"
                               SelectionChanged="LanguageChanged" VerticalAlignment="Center" Margin="0,0,8,0"

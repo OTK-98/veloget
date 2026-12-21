@@ -12,7 +12,7 @@
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](https://dotnet.microsoft.com/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Android%207%2B-0078D6.svg)](#prerequisites)
 [![Languages](https://img.shields.io/badge/Languages-12%20(incl.%20RTL)-1D4A3F.svg)](#localization)
-[![Extension](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4.svg)](#chrome-extension-setup)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Published-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/jnfcbjbkhhmcfjiolgpiecpgkfigdgjg)
 
 </div>
 
@@ -39,7 +39,8 @@
   - Custom frameless dark title bar with Windows 11 rounded corners, app icon badge, language switcher, and live service status.
   - Compact vector icon row actions (`▶` Start / Resume, `⏸` Pause, `↻` Retry, `✕` Cancel, `📁` Open Folder) with localized tooltips.
   - Custom dark confirmation dialogs (`ConfirmDialog`) across the entire app — no mismatched Win32 popups.
-  - Live **quick search**, category filtering, **Clear Completed/Canceled**, and **minimize to System Tray** (`Open`, `Pause All`, `Resume All`, `Exit`).
+  - Live **quick search**, category filtering, **Clear Completed/Canceled**, **silent System Tray startup (`--minimized`)**, and **minimize to System Tray** (`Open`, `Check for Updates`, `Pause All`, `Resume All`, `Exit`).
+  - **Built-in GitHub Releases Updater:** Checks `releases/latest` automatically, displays an update pill in the title bar, downloads `VeloGet-Setup.exe`, verifies its **SHA-256** checksum against `SHA256SUMS.txt`, and launches the installer cleanly.
   - Bottom **Speed Limit Pill** with 1-click presets (`Unlimited`, `500 KB/s`, `1 MB/s`, `2 MB/s`, `5 MB/s`, `10 MB/s`, `25 MB/s`, `Custom…` in `KB/s` or `MB/s`).
   - **13-action Right-Click Context Menu:** Open File, Open With…, Open Containing Folder (uses native `SHOpenFolderAndSelectItems`), Resume/Start, Pause, Redownload from Scratch, Copy URL, Copy File Path, Rename File, Move to Folder…, Properties & Connection Details (with **SHA-256** checksum & copy button), Remove from List, Delete File from Disk.
   - Direct file saving into the chosen folder (default: `%USERPROFILE%\Downloads`) with automatic duplicate renaming (`file (1).ext`) and NTFS `Zone.Identifier` (Mark-of-the-Web).
@@ -88,6 +89,7 @@ flowchart LR
 │   └── DownloadManager.Desktop/        # Fluent Dark WPF desktop client
 │       ├── MainWindow.xaml(.cs)        # Custom WindowChrome, DataGrid, context menu, tray, search, speed pill
 │       ├── BrowserIntegration.cs       # HKCU Native Messaging & Chrome/Edge/Brave extension registration
+│       ├── AppUpdater.cs               # GitHub Releases updater with SHA-256 installer verification
 │       ├── DownloadDialog.xaml(.cs)    # Add URL, media format picker, folder & scheduling dialog
 │       ├── BatchDialog.xaml(.cs)       # Batch URL & YouTube playlist fetcher
 │       ├── ProgressWindow.xaml(.cs)    # Live per-connection bars, properties, SHA-256 calculator

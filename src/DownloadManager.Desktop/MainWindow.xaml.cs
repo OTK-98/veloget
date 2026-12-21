@@ -33,9 +33,14 @@ public partial class MainWindow : Window
     private readonly CancellationTokenSource lifetime = new();
     private System.Windows.Forms.NotifyIcon? trayIcon;
     private System.Windows.Forms.ToolStripMenuItem? trayOpenItem;
+    private System.Windows.Forms.ToolStripMenuItem? trayCheckUpdatesItem;
     private System.Windows.Forms.ToolStripMenuItem? trayPauseAllItem;
     private System.Windows.Forms.ToolStripMenuItem? trayResumeAllItem;
     private System.Windows.Forms.ToolStripMenuItem? trayExitItem;
+    private ReleaseUpdate? availableUpdate;
+    private bool startupStarted;
+    private bool updateDownloading;
+    private readonly bool startMinimized;
     private DownloadRow? contextRow;
     private Guid? shutdownJob;
     private long shutdownCountdown;
@@ -55,8 +60,9 @@ public partial class MainWindow : Window
     private bool bandwidthLoaded;
     private bool updatingLanguageSelector;
 
-    public MainWindow()
+    public MainWindow(bool startMinimized = false)
     {
+        this.startMinimized = startMinimized;
         InitializeComponent();
         WindowStyleHelper.AttachRoundedCorners(this);
         updatingLanguageSelector = true;
@@ -77,15 +83,7 @@ public partial class MainWindow : Window
         UpdateWindowChromeState();
 
         timer.Tick += async (_, _) => await RefreshAsync();
-        Loaded += async (_, _) =>
-        {
-            try { await BridgeStartup.EnsureAsync(bridge, lifetime.Token); }
-            catch (Exception ex) when (!closing) { startupFailure = ex.Message; }
-            catch (Exception) when (closing) { }
-            if (closing) return;
-            timer.Start();
-            await RefreshAsync();
-        };
+        Loaded += async (_, _) => await StartBackgroundServicesAsync();
         SourceInitialized += (_, _) =>
         {
             source = PresentationSource.FromVisual(this) as HwndSource;
@@ -96,28 +94,51 @@ public partial class MainWindow : Window
                     Status.Text = L10n.T("ClipboardListenerError");
             }
         };
-        Closed += (_, _) =>
+        Closed += (_, _) => DisposeResources();
+    }
+
+    public void StartSilentlyInTray()
+    {
+        if (startMinimized)
+            _ = Dispatcher.BeginInvoke(async () => await StartBackgroundServicesAsync());
+    }
+
+    private async Task StartBackgroundServicesAsync()
+    {
+        if (startupStarted || closing)
+            return;
+        startupStarted = true;
+        try { await BridgeStartup.EnsureAsync(bridge, lifetime.Token); }
+        catch (Exception ex) when (!closing) { startupFailure = ex.Message; }
+        catch (Exception) when (closing) { }
+        if (closing) return;
+        timer.Start();
+        await RefreshAsync();
+        _ = CheckForUpdatesAsync(silent: true);
+    }
+
+    private void DisposeResources()
+    {
+        if (closing) return;
+        closing = true;
+        L10n.LanguageChanged -= OnLanguageChanged;
+        if (Application.Current is not null)
+            Application.Current.SessionEnding -= OnSessionEnding;
+        timer.Stop();
+        lifetime.Cancel();
+        lifetime.Dispose();
+        if (source is { IsDisposed: false })
         {
-            closing = true;
-            L10n.LanguageChanged -= OnLanguageChanged;
-            if (Application.Current is not null)
-                Application.Current.SessionEnding -= OnSessionEnding;
-            timer.Stop();
-            lifetime.Cancel();
-            lifetime.Dispose();
-            if (source is { IsDisposed: false })
-            {
-                RemoveClipboardFormatListener(source.Handle);
-                source.RemoveHook(ClipboardMessage);
-            }
-            if (trayIcon is not null)
-            {
-                trayIcon.Visible = false;
-                trayIcon.Dispose();
-                trayIcon = null;
-            }
-            bridge.Dispose();
-        };
+            RemoveClipboardFormatListener(source.Handle);
+            source.RemoveHook(ClipboardMessage);
+        }
+        if (trayIcon is not null)
+        {
+            trayIcon.Visible = false;
+            trayIcon.Dispose();
+            trayIcon = null;
+        }
+        bridge.Dispose();
     }
 
     private void MinimizeWindow(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -156,17 +177,20 @@ public partial class MainWindow : Window
                 : System.Drawing.SystemIcons.Application;
             var menu = new System.Windows.Forms.ContextMenuStrip();
             trayOpenItem = new System.Windows.Forms.ToolStripMenuItem();
+            trayCheckUpdatesItem = new System.Windows.Forms.ToolStripMenuItem();
             trayPauseAllItem = new System.Windows.Forms.ToolStripMenuItem();
             trayResumeAllItem = new System.Windows.Forms.ToolStripMenuItem();
             trayExitItem = new System.Windows.Forms.ToolStripMenuItem();
 
             trayOpenItem.Click += (_, _) => Dispatcher.BeginInvoke(RestoreFromTray);
+            trayCheckUpdatesItem.Click += (_, _) => Dispatcher.BeginInvoke(async () => await CheckForUpdatesAsync(silent: false));
             trayPauseAllItem.Click += (_, _) => Dispatcher.BeginInvoke(PauseAllFromTray);
             trayResumeAllItem.Click += (_, _) => Dispatcher.BeginInvoke(ResumeAllFromTray);
             trayExitItem.Click += (_, _) => Dispatcher.BeginInvoke(ExitFromTray);
 
             menu.Items.AddRange([
                 trayOpenItem,
+                trayCheckUpdatesItem,
                 new System.Windows.Forms.ToolStripSeparator(),
                 trayPauseAllItem,
                 trayResumeAllItem,
@@ -220,7 +244,13 @@ public partial class MainWindow : Window
     private void ExitFromTray()
     {
         allowExit = true;
+        var loaded = IsLoaded;
         Close();
+        if (!loaded)
+        {
+            DisposeResources();
+            Application.Current?.Shutdown();
+        }
     }
 
     private bool FilterRow(object row)
@@ -301,9 +331,12 @@ public partial class MainWindow : Window
         if (trayIcon is not null)
             trayIcon.Text = L10n.T("AppTitle")[..Math.Min(63, L10n.T("AppTitle").Length)];
         if (trayOpenItem is not null) trayOpenItem.Text = L10n.T("TrayOpen");
+        if (trayCheckUpdatesItem is not null) trayCheckUpdatesItem.Text = L10n.T("TrayCheckUpdates");
         if (trayPauseAllItem is not null) trayPauseAllItem.Text = L10n.T("TrayPauseAll");
         if (trayResumeAllItem is not null) trayResumeAllItem.Text = L10n.T("TrayResumeAll");
         if (trayExitItem is not null) trayExitItem.Text = L10n.T("TrayExit");
+        if (availableUpdate is not null)
+            UpdatePill.Content = L10n.Format("UpdatePill", availableUpdate.TagName);
 
         CopyTokenLabel.Text = L10n.T("TokenButton");
         CopyTokenButton.ToolTip = L10n.T("TokenButtonTooltip");
@@ -1037,6 +1070,108 @@ public partial class MainWindow : Window
         using var process = Process.Start(start) ?? throw new InvalidOperationException(L10n.T("ShutdownStartError"));
         await process.WaitForExitAsync();
         return process.ExitCode == 0 ? L10n.T("ShutdownAccepted") : L10n.T("ShutdownRejected");
+    }
+
+    private async void UpdatePillClick(object sender, RoutedEventArgs e)
+    {
+        if (availableUpdate is not null)
+            await PromptAndInstallUpdateAsync(availableUpdate);
+    }
+
+    private async Task CheckForUpdatesAsync(bool silent)
+    {
+        if (closing || updateDownloading)
+            return;
+
+        if (!silent)
+        {
+            RestoreFromTray();
+            Status.Text = L10n.T("UpdateChecking");
+        }
+
+        try
+        {
+            var latest = await AppUpdater.CheckLatestAsync(lifetime.Token);
+            if (closing) return;
+
+            availableUpdate = latest;
+            if (latest is not null)
+            {
+                UpdatePill.Content = L10n.Format("UpdatePill", latest.TagName);
+                UpdatePill.Visibility = Visibility.Visible;
+                if (!silent)
+                    await PromptAndInstallUpdateAsync(latest);
+            }
+            else
+            {
+                UpdatePill.Visibility = Visibility.Collapsed;
+                if (!silent)
+                    Status.Text = L10n.T("UpdateUpToDate");
+            }
+        }
+        catch (OperationCanceledException) when (closing) { }
+        catch (Exception ex) when (!closing)
+        {
+            if (!silent)
+                Status.Text = L10n.Format("UpdateFailed", ex.Message);
+        }
+    }
+
+    private async Task PromptAndInstallUpdateAsync(ReleaseUpdate update)
+    {
+        if (closing || updateDownloading)
+            return;
+
+        RestoreFromTray();
+        var sizeText = update.InstallerSizeBytes > 0
+            ? $"{update.InstallerSizeBytes / (1024d * 1024d):0.1} MB"
+            : "—";
+        var body = L10n.Format("UpdateDialogBody", update.TagName, $"v{AppUpdater.CurrentVersion}", sizeText);
+        var dialog = new ConfirmDialog(
+            L10n.T("UpdateDialogTitle"),
+            body,
+            L10n.T("UpdateNow"),
+            L10n.T("UpdateLater"),
+            isDanger: false)
+        {
+            Owner = this
+        };
+        if (dialog.ShowDialog() != true)
+            return;
+
+        updateDownloading = true;
+        UpdatePill.IsEnabled = false;
+        try
+        {
+            var progress = new Progress<int>(pct =>
+            {
+                if (!closing)
+                    Status.Text = L10n.Format("UpdateDownloading", pct);
+            });
+            var installerPath = await AppUpdater.DownloadAndVerifyInstallerAsync(
+                update,
+                progress,
+                onVerifying: () => Dispatcher.BeginInvoke(() =>
+                {
+                    if (!closing) Status.Text = L10n.T("UpdateVerifying");
+                }),
+                ct: lifetime.Token);
+
+            if (closing) return;
+            Status.Text = L10n.T("UpdateLaunching");
+            Process.Start(new ProcessStartInfo(installerPath) { UseShellExecute = true });
+            ExitFromTray();
+        }
+        catch (OperationCanceledException) when (closing) { }
+        catch (Exception ex) when (!closing)
+        {
+            Status.Text = L10n.Format("UpdateFailed", ex.Message);
+        }
+        finally
+        {
+            updateDownloading = false;
+            if (!closing) UpdatePill.IsEnabled = true;
+        }
     }
 
     private async Task DisplayResult(Func<Task<string>> action)
