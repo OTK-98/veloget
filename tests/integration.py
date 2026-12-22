@@ -392,7 +392,7 @@ class Integration(unittest.TestCase):
             user32.EnumWindows(capture, 0)
             return next(iter(matches), None)
 
-        self.wait_for(lambda: find_window("Download Manager"))
+        self.wait_for(lambda: find_window("VeloGet"))
         time.sleep(1.1)
         path = self.add("/single", fromBrowser=True)
         self.state_of(path, "awaiting_confirmation")

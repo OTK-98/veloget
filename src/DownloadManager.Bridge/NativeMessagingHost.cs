@@ -13,7 +13,7 @@ internal static class NativeMessagingHost
 {
     private const int DefaultPort = 47831;
     private const int MaxMessageBytes = 65536;
-    private const string HostVersion = "1.3.1";
+    private const string HostVersion = "1.3.2";
 
     public static bool ShouldRun(string[] args)
     {

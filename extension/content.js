@@ -684,20 +684,93 @@
     }
 
     if (/(^|\.)facebook\.com$/.test(host)) {
-      if (path === "/" || path === "/watch" || path === "/watch/") {
-        const card = findCard(el, '[role="article"]', 12);
-        if (card) {
-          const link = card.querySelector('a[href*="/reel/"], a[href*="/videos/"], a[href*="/watch/?v="]');
-          if (link) {
-            try { return new URL(link.getAttribute("href"), location.origin).href; } catch {}
-          }
-        }
-        return null;
-      }
-      return undefined;
+      const current = cleanFacebookUrl(location.href);
+      if (current.url) return current.url;
+      return extractFacebookFeedUrl(el);
     }
 
     return undefined;
+  }
+
+  function cleanFacebookUrl(rawHref) {
+    if (!rawHref || rawHref === "#") return { url: null, priority: 0 };
+    try {
+      const resolved = new URL(rawHref, location.origin);
+      if (!/(^|\.)facebook\.com$/i.test(resolved.hostname)) return { url: null, priority: 0 };
+      for (const key of [...resolved.searchParams.keys()]) {
+        if (/^(__cft__|__tn__|rdid|share_url|mibextid|locale|paipv|eav|comment_id|reply_comment_id)/i.test(key)) {
+          resolved.searchParams.delete(key);
+        }
+      }
+      const p = resolved.pathname;
+      const vParam = resolved.searchParams.get("v");
+      const storyFbid = resolved.searchParams.get("story_fbid");
+
+      if (/^\/reel\/\d+/.test(p) ||
+          /\/videos\/\d+/.test(p) ||
+          /^\/share\/[vr]\/[A-Za-z0-9_-]+/.test(p) ||
+          (/^\/watch\/?$/.test(p) && vParam && /^\d{6,}$/.test(vParam)) ||
+          (vParam && /^\d{8,}$/.test(vParam))) {
+        return { url: resolved.href, priority: 1 };
+      }
+      if (/\/posts\/(pfbid[A-Za-z0-9]+|\d+)/.test(p) ||
+          /^\/share\/p\/[A-Za-z0-9_-]+/.test(p) ||
+          (/^\/(permalink|story)\.php$/.test(p) && Boolean(storyFbid)) ||
+          /^\/groups\/[^/]+\/(posts|permalink)\/\d+/.test(p)) {
+        return { url: resolved.href, priority: 2 };
+      }
+    } catch {
+      // Ignore malformed hrefs.
+    }
+    return { url: null, priority: 0 };
+  }
+
+  function findFacebookCard(el) {
+    let best = null;
+    let node = el;
+    for (let i = 0; i < 35 && node && node !== document.body && node !== document.documentElement; i++) {
+      if (node.getAttribute?.("role") === "feed" || node.tagName === "MAIN") break;
+      if (node.hasAttribute?.("aria-posinset") ||
+          node.getAttribute?.("data-pagelet")?.startsWith("FeedUnit") ||
+          node.getAttribute?.("role") === "article") {
+        best = node;
+      }
+      node = node.parentElement;
+    }
+    return best ?? findCard(el, '[aria-posinset], [data-pagelet^="FeedUnit"], [role="article"]', 20);
+  }
+
+  function extractFacebookFeedUrl(el) {
+    const card = findFacebookCard(el);
+    if (!card) return null;
+    let fallback = null;
+    const links = card.querySelectorAll("a[href]");
+    for (const link of links) {
+      const candidate = cleanFacebookUrl(link.getAttribute("href"));
+      if (candidate.priority === 1) return candidate.url;
+      if (candidate.priority === 2 && !fallback) fallback = candidate.url;
+    }
+    return fallback;
+  }
+
+  async function hydrateFacebookFeedUrl(el) {
+    const existing = extractFacebookFeedUrl(el);
+    if (existing) return existing;
+    const card = findFacebookCard(el);
+    if (!card) return null;
+    const placeholders = [...card.querySelectorAll('a[href="#"]')].slice(0, 12);
+    for (const link of placeholders) {
+      try {
+        link.dispatchEvent(new PointerEvent("pointerenter", { bubbles: true }));
+        link.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+        link.dispatchEvent(new FocusEvent("focus", { bubbles: true }));
+        link.dispatchEvent(new FocusEvent("blur", { bubbles: true }));
+      } catch {
+        // Ignore synthetic event errors.
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 90));
+    return extractFacebookFeedUrl(el);
   }
 
   function mediaUrl(el) {
@@ -1199,7 +1272,10 @@
     if (!event.isTrusted) return;
     if (!panel.hidden) return hidePanel();
     const ytState = youtubeState();
-    const url = mediaUrl(media);
+    let url = mediaUrl(media);
+    if (!url && media && /(^|\.)facebook\.com$/i.test(location.hostname)) {
+      url = await hydrateFacebookFeedUrl(media);
+    }
     if (!url) {
       if (!youtube && media) {
         await syncLanguage();

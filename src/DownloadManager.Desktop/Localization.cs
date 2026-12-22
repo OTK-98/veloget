@@ -91,7 +91,7 @@ internal static class L10n
     {
         ["en"] = new()
         {
-            ["AppTitle"] = "Download Manager",
+            ["AppTitle"] = "VeloGet",
             ["LanguageLabel"] = "Language",
             ["Connecting"] = "Connecting...",
             ["Connected"] = "Service Connected",
@@ -292,7 +292,7 @@ internal static class L10n
         },
         ["ar"] = new()
         {
-            ["AppTitle"] = "مدير التحميلات",
+            ["AppTitle"] = "VeloGet",
             ["LanguageLabel"] = "اللغة",
             ["Connecting"] = "جارٍ الاتصال...",
             ["Connected"] = "الخادم متصل",
@@ -493,7 +493,7 @@ internal static class L10n
         },
         ["fr"] = new()
         {
-            ["AppTitle"] = "Gestionnaire de téléchargements",
+            ["AppTitle"] = "VeloGet",
             ["LanguageLabel"] = "Langue",
             ["Connecting"] = "Connexion...",
             ["Connected"] = "Service connecté",
@@ -694,7 +694,7 @@ internal static class L10n
         },
         ["es"] = new()
         {
-            ["AppTitle"] = "Gestor de descargas",
+            ["AppTitle"] = "VeloGet",
             ["LanguageLabel"] = "Idioma",
             ["Connecting"] = "Conectando...",
             ["Connected"] = "Servicio conectado",
@@ -895,7 +895,7 @@ internal static class L10n
         },
         ["de"] = new()
         {
-            ["AppTitle"] = "Download-Manager",
+            ["AppTitle"] = "VeloGet",
             ["LanguageLabel"] = "Sprache",
             ["Connecting"] = "Verbinden...",
             ["Connected"] = "Dienst verbunden",
@@ -1096,7 +1096,7 @@ internal static class L10n
         },
         ["pt"] = new()
         {
-            ["AppTitle"] = "Gerenciador de Downloads",
+            ["AppTitle"] = "VeloGet",
             ["LanguageLabel"] = "Idioma",
             ["Connecting"] = "Conectando...",
             ["Connected"] = "Serviço conectado",
@@ -1297,7 +1297,7 @@ internal static class L10n
         },
         ["ru"] = new()
         {
-            ["AppTitle"] = "Менеджер загрузок",
+            ["AppTitle"] = "VeloGet",
             ["LanguageLabel"] = "Язык",
             ["Connecting"] = "Подключение...",
             ["Connected"] = "Сервис подключён",
@@ -1498,7 +1498,7 @@ internal static class L10n
         },
         ["zh"] = new()
         {
-            ["AppTitle"] = "下载管理器",
+            ["AppTitle"] = "VeloGet",
             ["LanguageLabel"] = "语言",
             ["Connecting"] = "正在连接...",
             ["Connected"] = "服务已连接",
@@ -1699,7 +1699,7 @@ internal static class L10n
         },
         ["ja"] = new()
         {
-            ["AppTitle"] = "ダウンロードマネージャー",
+            ["AppTitle"] = "VeloGet",
             ["LanguageLabel"] = "言語",
             ["Connecting"] = "接続中...",
             ["Connected"] = "サービス接続済み",
@@ -1900,7 +1900,7 @@ internal static class L10n
         },
         ["ko"] = new()
         {
-            ["AppTitle"] = "다운로드 관리자",
+            ["AppTitle"] = "VeloGet",
             ["LanguageLabel"] = "언어",
             ["Connecting"] = "연결 중...",
             ["Connected"] = "서비스 연결됨",
@@ -2101,7 +2101,7 @@ internal static class L10n
         },
         ["tr"] = new()
         {
-            ["AppTitle"] = "İndirme Yöneticisi",
+            ["AppTitle"] = "VeloGet",
             ["LanguageLabel"] = "Dil",
             ["Connecting"] = "Bağlanıyor...",
             ["Connected"] = "Hizmet Bağlı",
@@ -2302,7 +2302,7 @@ internal static class L10n
         },
         ["hi"] = new()
         {
-            ["AppTitle"] = "डाउनलोड मैनेजर",
+            ["AppTitle"] = "VeloGet",
             ["LanguageLabel"] = "भाषा",
             ["Connecting"] = "कनेक्ट हो रहा है...",
             ["Connected"] = "सेवा कनेक्टेड",

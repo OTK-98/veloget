@@ -357,10 +357,16 @@ def strip_youtube_from_content_js(src: str) -> str:
     src = replace_once(
         src,
         """    const ytState = youtubeState();
-    const url = mediaUrl(media);
+    let url = mediaUrl(media);
+    if (!url && media && /(^|\\.)facebook\\.com$/i.test(location.hostname)) {
+      url = await hydrateFacebookFeedUrl(media);
+    }
     if (!url) {
       if (!youtube && media) {""",
-        """    const url = mediaUrl(media);
+        """    let url = mediaUrl(media);
+    if (!url && media && /(^|\\.)facebook\\.com$/i.test(location.hostname)) {
+      url = await hydrateFacebookFeedUrl(media);
+    }
     if (!url) {
       if (media) {""",
         "click handler ytState",

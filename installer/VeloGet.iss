@@ -1,5 +1,5 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "1.3.1"
+  #define MyAppVersion "1.3.2"
 #endif
 
 #define MyAppName "VeloGet"
@@ -36,6 +36,9 @@ ArchitecturesInstallIn64BitMode=x64compatible
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
+[Messages]
+FinishedLabel=Setup has finished installing [name] on your computer.%n%nRestart Chrome, Edge, or Brave to activate the VeloGet browser extension automatically.
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "autostart"; Description: "Start VeloGet automatically when Windows starts"; GroupDescription: "Integration:"
@@ -55,6 +58,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--register-browser"; Flags: runhidden waituntilterminated; Tasks: browserext
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+Filename: "https://chromewebstore.google.com/detail/jnfcbjbkhhmcfjiolgpiecpgkfigdgjg"; Description: "Open VeloGet Extension on Chrome Web Store (if you prefer not to restart Chrome)"; Flags: shellexec postinstall skipifsilent unchecked
 
 [UninstallRun]
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--unregister-browser"; Flags: runhidden waituntilterminated; RunOnceId: "UnregisterVeloGetBrowser"

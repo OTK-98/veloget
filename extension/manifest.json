@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VeloGet — Download Manager Bridge",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "VeloGet companion extension: accelerate downloads, capture browser links, and pick media qualities via your local Windows app.",
   "icons": {
     "16": "icons/icon16.png",

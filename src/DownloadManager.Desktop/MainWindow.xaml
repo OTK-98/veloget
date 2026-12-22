@@ -1,7 +1,7 @@
 <Window x:Class="DownloadManager.Desktop.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Download Manager" Width="1340" Height="780" MinWidth="1120" MinHeight="540"
+        Title="VeloGet" Width="1340" Height="780" MinWidth="1120" MinHeight="540"
         FontFamily="Segoe UI" FontSize="14" FlowDirection="LeftToRight"
         Background="{StaticResource Canvas}" WindowStartupLocation="CenterScreen">
     <WindowChrome.WindowChrome>
@@ -32,7 +32,7 @@
                         <Image Source="pack://application:,,,/Assets/app.ico" Width="20" Height="20"
                                RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Border>
-                    <TextBlock x:Name="HeaderTitle" Text="Download Manager" FontSize="15" FontWeight="SemiBold"
+                    <TextBlock x:Name="HeaderTitle" Text="VeloGet" FontSize="15" FontWeight="SemiBold"
                                Foreground="#EFF5FF" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
